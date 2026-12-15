@@ -11,45 +11,45 @@
   <link rel="icon" href="./logo-dark.png" type="image/png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Serif+4:opsz,ital,wght@8..60,0,400;8..60,0,600;8..60,1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --ink: #14121a;
-      --ink-soft: #3a3646;
-      --muted: #6a6578;
-      --paper: #f2efe8;
-      --paper-deep: #e5e0d4;
-      --line: #d4cec2;
-      --brand: #6b3fd4;
-      --brand-deep: #4a1fb8;
-      --focus: #2a1a6e;
-      --radius: 10px;
-      --font-display: "Bricolage Grotesque", Georgia, serif;
-      --font-body: "Source Serif 4", Georgia, "Times New Roman", serif;
-      --pad: clamp(1.25rem, 4vw, 2.75rem);
-      --max: 68rem;
+      --hero: #0b0d14;
+      --hero-2: #151a2c;
+      --ink: #12141c;
+      --ink-soft: #3d4254;
+      --muted: #6b7185;
+      --paper: #f7f7f9;
+      --panel: #ffffff;
+      --line: #e4e6ee;
+      --line-dark: rgba(255,255,255,0.1);
+      --brand: #7c48ee;
+      --brand-deep: #5424d8;
+      --brand-soft: rgba(124, 72, 238, 0.16);
+      --text-on-dark: #e8eaf0;
+      --muted-on-dark: #9aa1b5;
+      --radius: 12px;
+      --font: "Outfit", ui-sans-serif, sans-serif;
+      --pad: clamp(1.15rem, 4vw, 2.5rem);
+      --max: 72rem;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
+      font-family: var(--font);
       color: var(--ink);
-      background:
-        radial-gradient(1200px 500px at 10% -10%, rgba(107, 63, 212, 0.09), transparent 55%),
-        radial-gradient(900px 420px at 100% 0%, rgba(229, 224, 212, 0.9), transparent 50%),
-        linear-gradient(180deg, #f7f4ed 0%, var(--paper) 38%, #ebe6db 100%);
-      font-family: var(--font-body);
-      font-size: 1.125rem;
+      background: var(--paper);
+      font-size: 1.05rem;
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
-
-    a { color: var(--brand-deep); }
-    a:hover { color: var(--brand); }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; }
     a:focus-visible,
-    .btn:focus-visible {
-      outline: 3px solid var(--focus);
+    button:focus-visible {
+      outline: 3px solid var(--brand);
       outline-offset: 3px;
     }
 
@@ -58,393 +58,679 @@
       margin-inline: auto;
     }
 
-    /* —— Header —— */
-    .top {
+    /* —— Nav —— */
+    .nav {
+      position: relative;
+      z-index: 5;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      padding: 1.1rem 0 0;
+      padding: 1.15rem 0 0;
     }
-    .mark {
+    .nav-brand {
       display: inline-flex;
       align-items: center;
-      gap: 0.65rem;
+      gap: 0.6rem;
       text-decoration: none;
-      color: var(--ink);
-      font-family: var(--font-display);
+      color: var(--text-on-dark);
       font-weight: 700;
       font-size: 1.05rem;
       letter-spacing: -0.02em;
     }
-    .mark img {
-      width: 1.75rem;
-      height: 1.75rem;
-      border-radius: 6px;
+    .nav-brand img {
+      width: 1.7rem;
+      height: 1.7rem;
+      border-radius: 7px;
     }
-    .top-link {
-      font-family: var(--font-display);
-      font-size: 0.92rem;
-      font-weight: 600;
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.35rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .nav-links a {
       text-decoration: none;
-      color: var(--ink-soft);
+      color: var(--muted-on-dark);
+      font-size: 0.92rem;
+      font-weight: 500;
     }
-    .top-link:hover { color: var(--brand-deep); }
-
-    /* —— Hero (one composition) —— */
-    .hero {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: clamp(1.5rem, 5vw, 3.5rem);
-      align-items: end;
-      min-height: min(88vh, 52rem);
-      padding: clamp(2.5rem, 8vh, 5.5rem) 0 clamp(3rem, 8vh, 5rem);
-    }
-
-    .eyebrow {
-      margin: 0 0 0.85rem;
-      font-family: var(--font-display);
-      font-size: 0.8rem;
+    .nav-links a:hover { color: var(--text-on-dark); }
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.35rem;
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      background: var(--brand);
+      color: #fff !important;
       font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--brand-deep);
+      font-size: 0.9rem;
+      text-decoration: none;
+    }
+    .nav-cta:hover { background: var(--brand-deep); }
+
+    /* —— Hero shell —— */
+    .hero-shell {
+      background:
+        radial-gradient(900px 420px at 70% 10%, rgba(124, 72, 238, 0.22), transparent 55%),
+        radial-gradient(700px 380px at 15% 80%, rgba(84, 36, 216, 0.18), transparent 50%),
+        linear-gradient(180deg, var(--hero) 0%, #101526 55%, #161b2e 100%);
+      color: var(--text-on-dark);
+      padding-bottom: 0;
+      overflow: clip;
     }
 
-    .brand {
-      margin: 0 0 0.85rem;
-      font-family: var(--font-display);
+    .hero {
+      padding: clamp(3.5rem, 10vh, 6.5rem) 0 0;
+      text-align: center;
+      max-width: 48rem;
+      margin-inline: auto;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin: 0 0 1.25rem;
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      border: 1px solid var(--line-dark);
+      background: rgba(255,255,255,0.04);
+      color: var(--muted-on-dark);
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+    .pill i {
+      width: 0.45rem;
+      height: 0.45rem;
+      border-radius: 50%;
+      background: #5ddea6;
+      box-shadow: 0 0 0 3px rgba(93, 222, 166, 0.2);
+    }
+    .hero h1 {
+      margin: 0 0 1.1rem;
+      font-size: clamp(2.55rem, 6.5vw, 4.15rem);
       font-weight: 800;
-      font-size: clamp(3.4rem, 9vw, 6.4rem);
-      line-height: 0.92;
       letter-spacing: -0.045em;
-      color: var(--ink);
+      line-height: 1.05;
+      color: #f3f5fa;
     }
-
-    .lede {
-      margin: 0 0 1.75rem;
-      max-width: 28ch;
-      font-size: clamp(1.2rem, 2.2vw, 1.45rem);
+    .hero .lede {
+      margin: 0 auto 1.75rem;
+      max-width: 40ch;
+      color: var(--muted-on-dark);
+      font-size: clamp(1.05rem, 2vw, 1.2rem);
       font-weight: 400;
-      color: var(--ink-soft);
+      line-height: 1.55;
     }
-
-    .cta-row {
+    .hero-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.75rem 1rem;
+      justify-content: center;
       align-items: center;
+      gap: 0.85rem 1.25rem;
+      margin-bottom: 0.85rem;
     }
-
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-height: 2.85rem;
-      padding: 0.7rem 1.25rem;
-      border-radius: var(--radius);
-      border: 1.5px solid transparent;
-      font-family: var(--font-display);
+      gap: 0.45rem;
+      min-height: 2.9rem;
+      padding: 0.7rem 1.3rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-family: inherit;
       font-size: 0.98rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+      font-weight: 600;
       text-decoration: none;
       cursor: pointer;
-      transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+      transition: background 160ms ease, transform 160ms ease, border-color 160ms ease;
     }
     .btn:active { transform: translateY(1px); }
     .btn-primary {
       background: var(--brand);
       color: #fff;
-      border-color: var(--brand);
+      box-shadow: 0 10px 28px -12px rgba(124, 72, 238, 0.7);
     }
-    .btn-primary:hover {
-      background: var(--brand-deep);
-      border-color: var(--brand-deep);
+    .btn-primary:hover { background: var(--brand-deep); }
+    .btn-link {
+      color: var(--muted-on-dark);
+      background: transparent;
+      border: none;
+      padding-inline: 0.35rem;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+      font-weight: 500;
+    }
+    .btn-link:hover { color: var(--text-on-dark); }
+    .hero-meta {
+      margin: 0;
+      color: #7d849a;
+      font-size: 0.86rem;
+    }
+
+    /* —— Atmosphere + product bridge —— */
+    .stage {
+      position: relative;
+      margin-top: clamp(2.5rem, 6vh, 4rem);
+      padding: 0 var(--pad) 0;
+    }
+    .sky {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 14rem;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 30%, rgba(255,255,255,0.55), transparent),
+        radial-gradient(1.5px 1.5px at 28% 18%, rgba(255,255,255,0.35), transparent),
+        radial-gradient(1.5px 1.5px at 48% 40%, rgba(255,255,255,0.45), transparent),
+        radial-gradient(1.5px 1.5px at 66% 22%, rgba(255,255,255,0.3), transparent),
+        radial-gradient(1.5px 1.5px at 82% 36%, rgba(255,255,255,0.5), transparent),
+        radial-gradient(1.5px 1.5px at 91% 14%, rgba(255,255,255,0.25), transparent);
+      opacity: 0.7;
+    }
+    .moon {
+      position: absolute;
+      top: 1.5rem;
+      right: clamp(8%, 12vw, 18%);
+      width: 2.4rem;
+      height: 2.4rem;
+      border-radius: 50%;
+      background: #d9deea;
+      box-shadow: 0 0 40px 8px rgba(180, 190, 220, 0.25);
+      opacity: 0.55;
+    }
+
+    .product {
+      position: relative;
+      z-index: 2;
+      width: min(100%, 58rem);
+      margin: 0 auto -5.5rem;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: #1a1f30;
+      box-shadow:
+        0 1px 0 rgba(255,255,255,0.06) inset,
+        0 40px 80px -30px rgba(0,0,0,0.65);
+      overflow: hidden;
+      animation: lift 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes lift {
+      from { opacity: 0; transform: translateY(28px); }
+      to { opacity: 1; transform: none; }
+    }
+    .product-chrome {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.7rem 0.9rem;
+      background: #121624;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .dot {
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      background: #3a4058;
+    }
+    .dot:nth-child(1) { background: #ff5f57; }
+    .dot:nth-child(2) { background: #febc2e; }
+    .dot:nth-child(3) { background: #28c840; }
+    .product-title {
+      margin-left: 0.55rem;
+      font-size: 0.75rem;
+      color: #8b91a8;
+      font-weight: 500;
+    }
+    .product-body {
+      display: grid;
+      grid-template-columns: 12.5rem 1fr;
+      min-height: 19rem;
+    }
+    .side {
+      padding: 0.9rem 0.75rem;
+      background: #141826;
+      border-right: 1px solid rgba(255,255,255,0.05);
+    }
+    .side .label {
+      margin: 0 0 0.65rem 0.35rem;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #6d748c;
+    }
+    .side-item {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.42rem 0.5rem;
+      border-radius: 7px;
+      color: #c4c9d8;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+    .side-item.active {
+      background: rgba(124, 72, 238, 0.18);
       color: #fff;
     }
-    .btn-ghost {
-      background: transparent;
-      color: var(--ink);
-      border-color: var(--line);
+    .side-item span { opacity: 0.9; }
+    .canvas {
+      padding: 1.35rem 1.5rem 1.6rem;
+      background: linear-gradient(180deg, #1c2133 0%, #181d2c 100%);
     }
-    .btn-ghost:hover {
-      border-color: var(--ink-soft);
-      color: var(--ink);
+    .canvas .page-icon {
+      font-size: 1.6rem;
+      margin-bottom: 0.35rem;
+    }
+    .canvas h3 {
+      margin: 0 0 0.85rem;
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #f0f2f8;
+    }
+    .line {
+      height: 0.55rem;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.08);
+      margin-bottom: 0.55rem;
+    }
+    .line.w80 { width: 80%; }
+    .line.w65 { width: 65%; }
+    .line.w92 { width: 92%; }
+    .line.w45 { width: 45%; }
+    .block {
+      margin-top: 1rem;
+      padding: 0.75rem 0.85rem;
+      border-radius: 8px;
+      background: rgba(124, 72, 238, 0.12);
+      border-left: 3px solid var(--brand);
+      color: #c9cede;
+      font-size: 0.82rem;
+      line-height: 1.45;
     }
 
-    .hero-visual {
-      position: relative;
-      justify-self: end;
-      width: min(100%, 22rem);
-      aspect-ratio: 1;
-      border-radius: 1.35rem;
-      background:
-        linear-gradient(155deg, #2a1a55 0%, #6b3fd4 48%, #8b6cf0 100%);
-      box-shadow:
-        0 1px 0 rgba(255,255,255,0.2) inset,
-        0 28px 50px -28px rgba(42, 26, 85, 0.55);
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      animation: settle 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    /* —— Light sections —— */
+    .bridge {
+      background: var(--paper);
+      padding-top: clamp(7rem, 14vw, 9.5rem);
     }
-    .hero-visual::before {
+
+    .section {
+      padding: clamp(3.5rem, 8vw, 5.5rem) 0;
+    }
+    .section h2 {
+      margin: 0 0 0.85rem;
+      font-size: clamp(1.85rem, 4vw, 2.65rem);
+      font-weight: 750;
+      letter-spacing: -0.035em;
+      line-height: 1.15;
+      color: var(--ink);
+      max-width: 18ch;
+    }
+    .section .intro {
+      margin: 0 0 2.5rem;
+      color: var(--muted);
+      max-width: 42ch;
+      font-size: 1.08rem;
+    }
+
+    .features {
+      display: grid;
+      gap: 1rem;
+    }
+    .feature {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1.15rem;
+      padding: 1.35rem 1.4rem;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    .feature:nth-child(1) {
+      grid-template-columns: 1fr;
+      padding: 1.75rem 1.6rem;
+      background:
+        linear-gradient(135deg, rgba(124, 72, 238, 0.08), transparent 55%),
+        var(--panel);
+    }
+    .num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--brand-deep);
+    }
+    .feature h3 {
+      margin: 0.15rem 0 0.45rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .feature p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 0.98rem;
+      max-width: 52ch;
+    }
+    .feature ul {
+      margin: 0.85rem 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 0.4rem;
+    }
+    .feature li {
+      position: relative;
+      padding-left: 1rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .feature li::before {
       content: "";
       position: absolute;
-      inset: 12% -20% auto;
-      height: 55%;
-      background: rgba(255,255,255,0.12);
-      transform: rotate(-18deg);
-    }
-    .hero-visual img {
-      position: relative;
-      width: 46%;
-      height: auto;
-      filter: drop-shadow(0 8px 18px rgba(0,0,0,0.25));
+      left: 0;
+      top: 0.55em;
+      width: 0.35rem;
+      height: 0.35rem;
+      border-radius: 50%;
+      background: var(--brand);
     }
 
-    .hero-copy {
-      animation: rise 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    @keyframes rise {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: none; }
-    }
-    @keyframes settle {
-      from { opacity: 0; transform: translateY(18px) scale(0.97); }
-      to { opacity: 1; transform: none; }
-    }
-
-    /* —— Detail strip —— */
-    .strip {
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-      background: rgba(255,255,255,0.35);
-      padding: clamp(2.25rem, 5vw, 3.25rem) 0;
-    }
-    .strip-grid {
+    .split {
       display: grid;
-      grid-template-columns: 1fr 1.35fr;
+      grid-template-columns: 1fr 1fr;
       gap: clamp(1.5rem, 4vw, 3rem);
       align-items: start;
     }
-    .strip h2 {
+    .checklist {
       margin: 0;
-      font-family: var(--font-display);
-      font-size: clamp(1.6rem, 3vw, 2.15rem);
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      line-height: 1.15;
-      max-width: 14ch;
-    }
-    .strip p {
-      margin: 0 0 1rem;
-      color: var(--ink-soft);
-      max-width: 42ch;
-    }
-    .facts {
-      margin: 1.25rem 0 0;
       padding: 0;
       list-style: none;
       display: grid;
       gap: 0.85rem;
     }
-    .facts li {
+    .checklist li {
       display: grid;
-      grid-template-columns: 5.5rem 1fr;
-      gap: 0.75rem;
-      padding-top: 0.85rem;
-      border-top: 1px solid var(--line);
-      font-size: 1.02rem;
+      grid-template-columns: 1.5rem 1fr;
+      gap: 0.65rem;
+      align-items: start;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink-soft);
+      font-size: 1rem;
     }
-    .facts strong {
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 0.86rem;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
+    .checklist b {
+      display: block;
+      color: var(--ink);
+      font-weight: 650;
+      margin-bottom: 0.15rem;
+    }
+    .tick {
+      width: 1.25rem;
+      height: 1.25rem;
+      margin-top: 0.15rem;
+      border-radius: 50%;
+      background: var(--brand-soft);
       color: var(--brand-deep);
+      display: grid;
+      place-items: center;
+      font-size: 0.7rem;
+      font-weight: 700;
     }
-    .facts span { color: var(--ink-soft); }
 
-    /* —— Stack —— */
-    .stack {
-      padding: clamp(2.75rem, 7vw, 4.5rem) 0;
-    }
-    .stack h2 {
-      margin: 0 0 0.5rem;
-      font-family: var(--font-display);
-      font-size: clamp(1.45rem, 2.5vw, 1.85rem);
-      letter-spacing: -0.02em;
-    }
-    .stack > p {
-      margin: 0 0 1.5rem;
-      color: var(--muted);
-      max-width: 40ch;
-    }
-    .tech {
+    .stack-row {
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
     }
-    .tech span {
-      font-family: var(--font-display);
+    .stack-row span {
+      padding: 0.45rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink-soft);
       font-size: 0.88rem;
       font-weight: 600;
-      color: var(--ink-soft);
-      background: var(--paper-deep);
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      padding: 0.4rem 0.7rem;
     }
 
     /* —— Closing —— */
     .close {
-      padding: 0 0 clamp(3rem, 8vw, 5rem);
+      background:
+        radial-gradient(600px 280px at 50% 0%, rgba(124, 72, 238, 0.25), transparent 60%),
+        linear-gradient(180deg, #101422 0%, #0b0d14 100%);
+      color: var(--text-on-dark);
+      padding: clamp(3.5rem, 8vw, 5rem) 0;
+      text-align: center;
     }
-    .close-panel {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1.25rem;
-      padding: clamp(1.4rem, 3vw, 1.85rem) clamp(1.25rem, 3vw, 1.85rem);
-      border-radius: 1rem;
-      background: var(--ink);
-      color: #f4f1ea;
+    .close h2 {
+      margin: 0 0 0.65rem;
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      font-weight: 750;
+      letter-spacing: -0.03em;
     }
-    .close-panel h2 {
-      margin: 0 0 0.35rem;
-      font-family: var(--font-display);
-      font-size: clamp(1.35rem, 2.5vw, 1.7rem);
-      letter-spacing: -0.02em;
-    }
-    .close-panel p {
-      margin: 0;
-      color: rgba(244, 241, 234, 0.72);
-      font-size: 1rem;
+    .close p {
+      margin: 0 auto 1.5rem;
+      color: var(--muted-on-dark);
       max-width: 36ch;
     }
-    .close-panel .btn-primary {
-      background: #fff;
-      color: var(--ink);
-      border-color: #fff;
-    }
-    .close-panel .btn-primary:hover {
-      background: var(--paper);
-      border-color: var(--paper);
-      color: var(--ink);
+    .close .btn-primary {
+      box-shadow: 0 12px 30px -12px rgba(124, 72, 238, 0.75);
     }
 
     footer {
+      background: #eceef4;
       border-top: 1px solid var(--line);
-      padding: 1.35rem 0 2.25rem;
-      font-size: 0.95rem;
-      color: var(--muted);
+      padding: 2rem 0 2.4rem;
+    }
+    .footer-grid {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem 1.25rem;
       justify-content: space-between;
+      gap: 1.25rem 2rem;
+      align-items: center;
     }
-    footer a {
-      color: var(--ink-soft);
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
       text-decoration: none;
-      font-family: var(--font-display);
-      font-weight: 600;
+      color: var(--ink);
+    }
+    .footer-brand img {
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 6px;
+    }
+    .footer-meta {
+      color: var(--muted);
       font-size: 0.9rem;
     }
-    footer a:hover { color: var(--brand-deep); }
+    .footer-meta a {
+      color: var(--ink-soft);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .footer-meta a:hover { color: var(--brand-deep); }
 
-    @media (max-width: 820px) {
-      .hero {
-        grid-template-columns: 1fr;
-        min-height: auto;
-        padding-top: 2.25rem;
-        align-items: start;
-      }
-      .hero-visual {
-        justify-self: start;
-        width: min(100%, 16.5rem);
-        order: -1;
-      }
-      .brand { font-size: clamp(2.8rem, 14vw, 4.2rem); }
-      .strip-grid { grid-template-columns: 1fr; }
-      .facts li { grid-template-columns: 1fr; gap: 0.2rem; }
+    @media (max-width: 860px) {
+      .nav-links { display: none; }
+      .product-body { grid-template-columns: 1fr; }
+      .side { display: none; }
+      .split { grid-template-columns: 1fr; }
+      .product { margin-bottom: -4rem; }
+      .bridge { padding-top: 6rem; }
     }
 
-    @media (max-width: 480px) {
-      body { font-size: 1.05rem; }
-      .cta-row { width: 100%; }
-      .btn { width: 100%; }
-      .close-panel { align-items: stretch; }
-      .close-panel .btn { width: 100%; }
+    @media (max-width: 520px) {
+      .hero-actions { flex-direction: column; width: 100%; }
+      .btn-primary { width: 100%; }
+      .feature { grid-template-columns: 1fr; }
     }
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .hero-copy, .hero-visual { animation: none; }
+      .product { animation: none; }
       .btn { transition: none; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="top">
-      <a class="mark" href="./">
-        <img src="./logo-dark.png" width="28" height="28" alt="" />
-        Noota
-      </a>
-      <a class="top-link" href="https://github.com/robikurniawan/noota">GitHub</a>
-    </header>
+  <div class="hero-shell">
+    <div class="wrap">
+      <header class="nav">
+        <a class="nav-brand" href="./">
+          <img src="./logo.png" width="28" height="28" alt="" />
+          Noota
+        </a>
+        <ul class="nav-links">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#local">Local data</a></li>
+          <li><a href="#stack">Stack</a></li>
+          <li><a class="nav-cta" href="https://github.com/robikurniawan/noota">GitHub</a></li>
+        </ul>
+      </header>
 
-    <main>
-      <section class="hero" aria-labelledby="brand">
-        <div class="hero-copy">
-          <p class="eyebrow">macOS · offline</p>
-          <h1 id="brand" class="brand">Noota</h1>
-          <p class="lede">Your offline workspace. Pages on your Mac — no account, no sync server.</p>
-          <div class="cta-row">
-            <a class="btn btn-primary" href="https://github.com/robikurniawan/noota">Open the repo</a>
-            <a class="btn btn-ghost" href="https://github.com/robikurniawan/noota#develop">Build from source</a>
+      <section class="hero" aria-labelledby="headline">
+        <p class="pill"><i aria-hidden="true"></i> macOS · offline by default</p>
+        <h1 id="headline">Your pages. Your Mac. Offline.</h1>
+        <p class="lede">
+          Notion-style notes that live in SQLite on your machine.
+          No account. No sync server.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/robikurniawan/noota">View on GitHub</a>
+          <a class="btn btn-link" href="https://github.com/robikurniawan/noota#develop">Build from source</a>
+        </div>
+        <p class="hero-meta">Tauri 2 · React · BlockNote · SQLite</p>
+      </section>
+    </div>
+
+    <div class="stage">
+      <div class="sky" aria-hidden="true"></div>
+      <div class="moon" aria-hidden="true"></div>
+      <div class="product" aria-hidden="true">
+        <div class="product-chrome">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="product-title">Noota — Project notes</span>
+        </div>
+        <div class="product-body">
+          <aside class="side">
+            <p class="label">Pages</p>
+            <div class="side-item active"><span>📄</span> Project notes</div>
+            <div class="side-item"><span>🧭</span> Roadmap</div>
+            <div class="side-item"><span>🧪</span> Lab</div>
+            <div class="side-item"><span>📦</span> Archive</div>
+          </aside>
+          <div class="canvas">
+            <div class="page-icon">📄</div>
+            <h3>Project notes</h3>
+            <div class="line w92"></div>
+            <div class="line w80"></div>
+            <div class="line w65"></div>
+            <div class="block">Callout — keep the draft offline until the PDF export.</div>
+            <div class="line w45" style="margin-top:1rem"></div>
+            <div class="line w80"></div>
           </div>
         </div>
-        <div class="hero-visual" aria-hidden="true">
-          <img src="./logo.png" width="180" height="180" alt="" />
+      </div>
+    </div>
+  </div>
+
+  <div class="bridge">
+    <div class="wrap">
+      <section class="section" id="features" aria-labelledby="features-title">
+        <h2 id="features-title">A notes app that stays on the desk.</h2>
+        <p class="intro">
+          Built for writing and shipping pages locally — not for another cloud login.
+        </p>
+
+        <div class="features">
+          <article class="feature">
+            <div>
+              <div class="num">01</div>
+              <h3>Pages you can nest, peek, and trash</h3>
+              <p>
+                Sidebar tree, breadcrumbs, tabs, and side peek. Soft-delete with restore.
+                Spotlight search across everything you’ve written.
+              </p>
+              <ul>
+                <li>Cover image, icon picker, full-width canvas</li>
+                <li>Callouts, TOC block, page links via slash menu</li>
+                <li>Drag images in; move blocks with the handle</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="feature">
+            <div class="num">02</div>
+            <div>
+              <h3>Export that matches the page</h3>
+              <p>
+                Markdown, HTML, or PDF with paper size and scale. Optional generated
+                front and back covers, dual-color footer border, and branded footer link.
+              </p>
+            </div>
+          </article>
+
+          <article class="feature">
+            <div class="num">03</div>
+            <div>
+              <h3>Soft page guides in the editor</h3>
+              <p>
+                Turn on divider guides sized to the same export scale — so a PDF page
+                break isn’t a surprise.
+              </p>
+            </div>
+          </article>
         </div>
       </section>
 
-      <section class="strip" aria-labelledby="what">
-        <div class="strip-grid">
-          <h2 id="what">Notion-style pages that never leave the machine.</h2>
+      <section class="section" id="local" aria-labelledby="local-title">
+        <div class="split">
           <div>
-            <p>
-              Nested pages, covers, callouts, and PDF export — backed by SQLite in
-              Application Support. Open the app, write, close the lid.
+            <h2 id="local-title">Local file. Your rules.</h2>
+            <p class="intro" style="margin-bottom:0">
+              Data sits under Application Support. Close the lid; the notes are still there.
             </p>
-            <ul class="facts">
-              <li>
-                <strong>Editor</strong>
-                <span>BlockNote blocks, slash menu, table of contents, drag-in images.</span>
-              </li>
-              <li>
-                <strong>Local</strong>
-                <span>Autosave to SQLite. Soft-delete trash. Spotlight search across pages.</span>
-              </li>
-              <li>
-                <strong>Export</strong>
-                <span>Markdown, HTML, or PDF with scale, generated covers, and branded footer.</span>
-              </li>
-            </ul>
           </div>
+          <ul class="checklist">
+            <li>
+              <span class="tick" aria-hidden="true">✓</span>
+              <div>
+                <b>SQLite on disk</b>
+                <span>~/Library/Application Support/Noota/noota.db</span>
+              </div>
+            </li>
+            <li>
+              <span class="tick" aria-hidden="true">✓</span>
+              <div>
+                <b>Autosave</b>
+                <span>Edits persist as you type — no publish step.</span>
+              </div>
+            </li>
+            <li>
+              <span class="tick" aria-hidden="true">✓</span>
+              <div>
+                <b>No account</b>
+                <span>Install, open, write. Sync is not part of the product.</span>
+              </div>
+            </li>
+          </ul>
         </div>
       </section>
 
-      <section class="stack" aria-labelledby="stack">
-        <h2 id="stack">Stack</h2>
-        <p>Desktop shell and editor you can audit in the repo.</p>
-        <div class="tech">
+      <section class="section" id="stack" aria-labelledby="stack-title" style="padding-top:0">
+        <h2 id="stack-title">Stack</h2>
+        <p class="intro">Open source pieces you can read in the repo.</p>
+        <div class="stack-row">
           <span>Tauri 2</span>
           <span>React 19</span>
           <span>BlockNote</span>
@@ -452,22 +738,28 @@
           <span>jsPDF</span>
         </div>
       </section>
-
-      <section class="close" aria-labelledby="get">
-        <div class="close-panel">
-          <div>
-            <h2 id="get">Clone it. Run it. Keep the notes.</h2>
-            <p>Requires Node 20+, Rust, and macOS. Dev command is in the README.</p>
-          </div>
-          <a class="btn btn-primary" href="https://github.com/robikurniawan/noota">github.com/robikurniawan/noota</a>
-        </div>
-      </section>
-    </main>
-
-    <footer>
-      <span>Noota — your offline workspace</span>
-      <a href="https://robikurniawan.github.io">rkurnwn.dev</a>
-    </footer>
+    </div>
   </div>
+
+  <section class="close" aria-labelledby="close-title">
+    <div class="wrap">
+      <h2 id="close-title">Clone it. Keep the notes.</h2>
+      <p>Node 20+, Rust, and macOS. Dev steps are in the README.</p>
+      <a class="btn btn-primary" href="https://github.com/robikurniawan/noota">Open GitHub</a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap footer-grid">
+      <a class="footer-brand" href="./">
+        <img src="./logo-dark.png" width="24" height="24" alt="" />
+        Noota
+      </a>
+      <p class="footer-meta">
+        your offline workspace ·
+        <a href="https://robikurniawan.github.io">rkurnwn.dev</a>
+      </p>
+    </div>
+  </footer>
 </body>
 </html>
