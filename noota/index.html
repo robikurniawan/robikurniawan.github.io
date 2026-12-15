@@ -515,6 +515,100 @@
     }
     .footer-meta a:hover { color: var(--brand-deep); }
 
+    /* —— Download install tips modal —— */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      background: rgba(8, 10, 18, 0.62);
+      backdrop-filter: blur(4px);
+    }
+    .modal-backdrop.is-open { display: flex; }
+    .modal {
+      width: min(100%, 28.5rem);
+      max-height: min(90vh, 36rem);
+      overflow: auto;
+      border-radius: 16px;
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      box-shadow: 0 28px 60px -28px rgba(0,0,0,0.55);
+      padding: 1.35rem 1.4rem 1.25rem;
+    }
+    .modal h2 {
+      margin: 0 0 0.55rem;
+      font-size: 1.25rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+    .modal > p {
+      margin: 0 0 1rem;
+      color: var(--ink-soft);
+      font-size: 0.98rem;
+    }
+    .modal ol {
+      margin: 0 0 1rem;
+      padding-left: 1.2rem;
+      color: var(--ink-soft);
+      font-size: 0.95rem;
+      display: grid;
+      gap: 0.55rem;
+    }
+    .modal ol strong { color: var(--ink); font-weight: 650; }
+    .modal-fallback {
+      margin: 0 0 1.15rem;
+      padding: 0.85rem 0.9rem;
+      border-radius: 10px;
+      background: #f3f1fa;
+      border: 1px solid #e2dcf5;
+    }
+    .modal-fallback p {
+      margin: 0 0 0.55rem;
+      font-size: 0.9rem;
+      color: var(--ink-soft);
+    }
+    .modal-fallback code {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      line-height: 1.45;
+      color: var(--ink);
+      word-break: break-all;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.65rem 0.7rem;
+    }
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.55rem;
+    }
+    .modal-actions .btn {
+      min-height: 2.55rem;
+      padding: 0.55rem 1.05rem;
+      font-size: 0.92rem;
+    }
+    .btn-quiet {
+      background: transparent;
+      color: var(--ink-soft);
+      border-color: var(--line);
+    }
+    .btn-quiet:hover {
+      color: var(--ink);
+      border-color: var(--ink-soft);
+    }
+    .modal .btn-primary {
+      color: #fff;
+      box-shadow: none;
+    }
+    body.modal-open { overflow: hidden; }
+
     @media (max-width: 860px) {
       .nav-links a:not(.nav-cta) { display: none; }
       .split { grid-template-columns: 1fr; }
@@ -547,7 +641,7 @@
           <li><a href="#features">Features</a></li>
           <li><a href="#local">Local data</a></li>
           <li><a href="#stack">Stack</a></li>
-          <li><a class="nav-cta" href="./Noota_latest_aarch64.dmg" download>Download</a></li>
+          <li><a class="nav-cta" href="./Noota_latest_aarch64.dmg" data-download-mac>Download</a></li>
         </ul>
       </header>
 
@@ -559,7 +653,7 @@
           No account. No sync server.
         </p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="./Noota_latest_aarch64.dmg" download>
+          <a class="btn btn-primary" href="./Noota_latest_aarch64.dmg" data-download-mac>
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.22-2.01 1.08-3.18-1.05.04-2.32.7-3.08 1.58-.68.78-1.27 2.03-1.11 3.22 1.17.09 2.37-.6 3.11-1.62z"/></svg>
             Download for macOS
           </a>
@@ -688,7 +782,7 @@
       <h2 id="close-title">Install on your Mac.</h2>
       <p>Apple Silicon DMG. Open the disk image and drag Noota to Applications.</p>
       <div class="close-actions">
-        <a class="btn btn-primary" href="./Noota_latest_aarch64.dmg" download>
+        <a class="btn btn-primary" href="./Noota_latest_aarch64.dmg" data-download-mac>
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.22-2.01 1.08-3.18-1.05.04-2.32.7-3.08 1.58-.68.78-1.27 2.03-1.11 3.22 1.17.09 2.37-.6 3.11-1.62z"/></svg>
           Download for macOS
         </a>
@@ -696,6 +790,39 @@
       </div>
     </div>
   </section>
+
+  <div
+    class="modal-backdrop"
+    id="download-modal"
+    hidden
+    role="presentation"
+  >
+    <div
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="download-modal-title"
+      tabindex="-1"
+    >
+      <h2 id="download-modal-title">Before you install</h2>
+      <p>
+        Noota is distributed outside the Mac App Store. After download:
+      </p>
+      <ol>
+        <li>Open the <strong>DMG</strong> and drag <strong>Noota</strong> to Applications.</li>
+        <li>If macOS blocks it: right-click Noota → <strong>Open</strong> → <strong>Open</strong>.</li>
+        <li>Or use <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>.</li>
+      </ol>
+      <div class="modal-fallback">
+        <p>Still blocked? In Terminal:</p>
+        <code>sudo xattr -rd com.apple.quarantine /Applications/Noota.app</code>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-quiet" data-modal-cancel>Cancel</button>
+        <button type="button" class="btn btn-primary" data-modal-confirm>OK, download</button>
+      </div>
+    </div>
+  </div>
 
   <footer>
     <div class="wrap footer-grid">
@@ -713,32 +840,82 @@
   <script>
     (function () {
       var root = document.querySelector("[data-slides]");
-      if (!root) return;
-      var imgs = Array.prototype.slice.call(root.querySelectorAll(".slide-frame img"));
-      var dots = Array.prototype.slice.call(root.querySelectorAll("[data-dot]"));
-      var caption = root.querySelector("[data-caption]");
-      var i = 0;
-      function show(n) {
-        i = (n + imgs.length) % imgs.length;
-        imgs.forEach(function (img, idx) {
-          img.classList.toggle("is-active", idx === i);
+      if (root) {
+        var imgs = Array.prototype.slice.call(root.querySelectorAll(".slide-frame img"));
+        var dots = Array.prototype.slice.call(root.querySelectorAll("[data-dot]"));
+        var caption = root.querySelector("[data-caption]");
+        var i = 0;
+        function show(n) {
+          i = (n + imgs.length) % imgs.length;
+          imgs.forEach(function (img, idx) {
+            img.classList.toggle("is-active", idx === i);
+          });
+          dots.forEach(function (dot, idx) {
+            dot.setAttribute("aria-selected", idx === i ? "true" : "false");
+          });
+          if (caption) caption.textContent = imgs[i].getAttribute("data-caption") || "";
+        }
+        root.querySelector("[data-prev]").addEventListener("click", function () { show(i - 1); });
+        root.querySelector("[data-next]").addEventListener("click", function () { show(i + 1); });
+        dots.forEach(function (dot) {
+          dot.addEventListener("click", function () {
+            show(Number(dot.getAttribute("data-dot")) || 0);
+          });
         });
-        dots.forEach(function (dot, idx) {
-          dot.setAttribute("aria-selected", idx === i ? "true" : "false");
+        var timer = setInterval(function () { show(i + 1); }, 5200);
+        root.addEventListener("pointerenter", function () { clearInterval(timer); });
+        root.addEventListener("pointerleave", function () {
+          timer = setInterval(function () { show(i + 1); }, 5200);
         });
-        if (caption) caption.textContent = imgs[i].getAttribute("data-caption") || "";
       }
-      root.querySelector("[data-prev]").addEventListener("click", function () { show(i - 1); });
-      root.querySelector("[data-next]").addEventListener("click", function () { show(i + 1); });
-      dots.forEach(function (dot) {
-        dot.addEventListener("click", function () {
-          show(Number(dot.getAttribute("data-dot")) || 0);
-        });
+
+      var backdrop = document.getElementById("download-modal");
+      if (!backdrop) return;
+      var dialog = backdrop.querySelector(".modal");
+      var dmgUrl = "./Noota_latest_aarch64.dmg";
+      var lastFocus = null;
+
+      function openModal(url) {
+        if (url) dmgUrl = url;
+        lastFocus = document.activeElement;
+        backdrop.hidden = false;
+        backdrop.classList.add("is-open");
+        document.body.classList.add("modal-open");
+        if (dialog) dialog.focus();
+      }
+      function closeModal() {
+        backdrop.classList.remove("is-open");
+        backdrop.hidden = true;
+        document.body.classList.remove("modal-open");
+        if (lastFocus && lastFocus.focus) lastFocus.focus();
+      }
+      function startDownload() {
+        var a = document.createElement("a");
+        a.href = dmgUrl;
+        a.setAttribute("download", "");
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        closeModal();
+      }
+
+      Array.prototype.forEach.call(
+        document.querySelectorAll("[data-download-mac]"),
+        function (el) {
+          el.addEventListener("click", function (e) {
+            e.preventDefault();
+            openModal(el.getAttribute("href") || dmgUrl);
+          });
+        }
+      );
+      backdrop.querySelector("[data-modal-cancel]").addEventListener("click", closeModal);
+      backdrop.querySelector("[data-modal-confirm]").addEventListener("click", startDownload);
+      backdrop.addEventListener("click", function (e) {
+        if (e.target === backdrop) closeModal();
       });
-      var timer = setInterval(function () { show(i + 1); }, 5200);
-      root.addEventListener("pointerenter", function () { clearInterval(timer); });
-      root.addEventListener("pointerleave", function () {
-        timer = setInterval(function () { show(i + 1); }, 5200);
+      document.addEventListener("keydown", function (e) {
+        if (!backdrop.classList.contains("is-open")) return;
+        if (e.key === "Escape") closeModal();
       });
     })();
   </script>
