@@ -43,7 +43,7 @@
       -webkit-font-smoothing: antialiased;
     }
     body.modal-open { overflow: hidden; }
-    img, video { max-width: 100%; display: block; }
+    img, video { max-width: 100%; height: auto; display: block; }
     a { color: inherit; }
     .wrap { width: min(1080px, calc(100% - 2.5rem)); margin-inline: auto; }
     .kicker {
@@ -419,6 +419,7 @@
     .steps h3 { font-size: 1.12rem; font-weight: 650; letter-spacing: -0.02em; }
     .steps p { margin: 0.3rem 0 0; color: var(--muted); max-width: 40ch; }
     .shotwrap { position: relative; padding: 1.4rem 0; }
+    .shot img { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; }
     .shot {
       border-radius: 18px;
       border: 1px solid var(--line);
