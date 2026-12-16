@@ -3,843 +3,839 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Noota — your offline workspace</title>
-  <meta name="description" content="Noota is an offline Notion-style notes app for macOS. Pages live in SQLite on your machine." />
-  <meta property="og:title" content="Noota — your offline workspace" />
-  <meta property="og:description" content="Offline pages for macOS. Nested notes, local SQLite, export to PDF." />
-  <meta property="og:image" content="https://robikurniawan.github.io/noota/media/shot-editor.jpg" />
+  <title>Noota — offline notes for your Mac</title>
+  <meta name="description" content="Noota is an offline Notion-style notes app for macOS. Pages, a file library, PDF export and an optional bring-your-own-key AI assistant, all stored in one local file." />
+  <meta property="og:title" content="Noota — offline notes for your Mac" />
+  <meta property="og:description" content="Pages, files, PDF export and optional AI. Everything stays in one local file on your Mac." />
+  <meta property="og:image" content="https://robikurniawan.github.io/noota/media/og.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="./logo-dark.png" type="image/png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --hero: #0b0d14;
-      --ink: #12141c;
-      --ink-soft: #3d4254;
-      --muted: #6b7185;
-      --paper: #f7f7f9;
+      --ink: #0e0f1a;
+      --ink-soft: #3a3d4d;
+      --muted: #6a6e80;
+      --faint: #9a9eb0;
+      --bg: #ffffff;
+      --tint: #f8f6ff;
+      --peach: #fff4ee;
       --panel: #ffffff;
-      --line: #e4e6ee;
-      --line-dark: rgba(255,255,255,0.1);
+      --line: #ececf3;
       --brand: #7c48ee;
       --brand-deep: #5424d8;
-      --brand-soft: rgba(124, 72, 238, 0.16);
-      --text-on-dark: #e8eaf0;
-      --muted-on-dark: #9aa1b5;
-      --font: "Outfit", ui-sans-serif, sans-serif;
-      --pad: clamp(1.15rem, 4vw, 2.5rem);
-      --max: 72rem;
+      --brand-wash: #efe9ff;
+      --pink: #ff8ad8;
+      --font: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+      --radius: 20px;
     }
-
-    *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
     body {
       margin: 0;
       font-family: var(--font);
       color: var(--ink);
-      background: var(--paper);
-      font-size: 1.05rem;
+      background: var(--bg);
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
-    img { max-width: 100%; display: block; }
+    body.modal-open { overflow: hidden; }
+    img, video { max-width: 100%; display: block; }
     a { color: inherit; }
-    a:focus-visible,
-    button:focus-visible {
-      outline: 3px solid var(--brand);
-      outline-offset: 3px;
+    .wrap { width: min(1080px, calc(100% - 2.5rem)); margin-inline: auto; }
+    .kicker {
+      margin: 0 0 0.6rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--brand);
+      text-align: center;
     }
-
-    .wrap {
-      width: min(100% - 2 * var(--pad), var(--max));
+    h1, h2, h3, h4 { letter-spacing: -0.035em; line-height: 1.08; margin: 0; }
+    h2.title {
+      font-size: clamp(2rem, 4.6vw, 3.1rem);
+      font-weight: 800;
+      text-align: center;
+      max-width: 17ch;
       margin-inline: auto;
+      text-wrap: balance;
+    }
+    .intro {
+      margin: 1rem auto 0;
+      max-width: 52ch;
+      text-align: center;
+      color: var(--muted);
+      font-size: 1.08rem;
     }
 
-    .nav {
-      position: relative;
-      z-index: 5;
+    /* ----------------------------------------------------------- nav */
+    header.site {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 50;
+      padding: 0.9rem 0;
+      pointer-events: none;
+    }
+    .bar {
+      pointer-events: auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      padding: 1.15rem 0 0;
+      width: min(1080px, calc(100% - 1.5rem));
+      margin-inline: auto;
+      padding: 0.55rem 0.7rem 0.55rem 1rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: background 0.25s, border-color 0.25s, box-shadow 0.25s;
     }
-    .nav-brand {
+    header.site.scrolled .bar {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+      border-color: var(--line);
+      box-shadow: 0 10px 34px rgba(30, 20, 80, 0.09);
+    }
+    .brand {
       display: inline-flex;
       align-items: center;
-      gap: 0.6rem;
-      text-decoration: none;
-      color: var(--text-on-dark);
+      gap: 0.55rem;
       font-weight: 700;
-      font-size: 1.05rem;
+      font-size: 1.12rem;
       letter-spacing: -0.02em;
+      text-decoration: none;
     }
-    .nav-brand img {
-      width: 1.7rem;
-      height: 1.7rem;
-      border-radius: 7px;
-    }
-    .nav-links {
+    .brand img { border-radius: 8px; }
+    .nav-pill {
       display: flex;
-      align-items: center;
-      gap: 1.1rem;
+      gap: 0.15rem;
       list-style: none;
       margin: 0;
-      padding: 0;
-    }
-    .nav-links a {
-      text-decoration: none;
-      color: var(--muted-on-dark);
-      font-size: 0.92rem;
-      font-weight: 500;
-    }
-    .nav-links a:hover { color: var(--text-on-dark); }
-    .nav-cta {
-      display: inline-flex;
-      align-items: center;
-      min-height: 2.35rem;
-      padding: 0.45rem 0.95rem;
+      padding: 0.25rem;
+      border: 1px solid var(--line);
       border-radius: 999px;
-      background: var(--brand);
-      color: #fff !important;
-      font-weight: 600;
-      font-size: 0.9rem;
-      text-decoration: none;
+      background: rgba(255, 255, 255, 0.8);
     }
-    .nav-cta:hover { background: var(--brand-deep); }
-
-    .hero-shell {
-      background:
-        radial-gradient(900px 420px at 70% 10%, rgba(124, 72, 238, 0.22), transparent 55%),
-        radial-gradient(700px 380px at 15% 80%, rgba(84, 36, 216, 0.18), transparent 50%),
-        linear-gradient(180deg, var(--hero) 0%, #101526 55%, #161b2e 100%);
-      color: var(--text-on-dark);
-      overflow: clip;
-    }
-
-    .hero {
-      padding: clamp(3.5rem, 10vh, 6.5rem) 0 0;
-      text-align: center;
-      max-width: 48rem;
-      margin-inline: auto;
-    }
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      margin: 0 0 1.25rem;
-      padding: 0.35rem 0.8rem;
+    .nav-pill a {
+      display: block;
+      padding: 0.42rem 0.95rem;
       border-radius: 999px;
-      border: 1px solid var(--line-dark);
-      background: rgba(255,255,255,0.04);
-      color: var(--muted-on-dark);
-      font-size: 0.8rem;
+      font-size: 0.88rem;
       font-weight: 500;
+      text-decoration: none;
+      color: var(--ink-soft);
     }
-    .pill i {
-      width: 0.45rem;
-      height: 0.45rem;
-      border-radius: 50%;
-      background: #5ddea6;
-      box-shadow: 0 0 0 3px rgba(93, 222, 166, 0.2);
-    }
-    .hero h1 {
-      margin: 0 0 1.1rem;
-      font-size: clamp(2.55rem, 6.5vw, 4.15rem);
-      font-weight: 800;
-      letter-spacing: -0.045em;
-      line-height: 1.05;
-      color: #f3f5fa;
-    }
-    .hero .lede {
-      margin: 0 auto 1.75rem;
-      max-width: 40ch;
-      color: var(--muted-on-dark);
-      font-size: clamp(1.05rem, 2vw, 1.2rem);
-    }
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      gap: 0.75rem 1rem;
-      margin-bottom: 0.85rem;
-    }
+    .nav-pill a:hover { background: var(--tint); color: var(--ink); }
+    .nav-end { display: flex; align-items: center; gap: 0.8rem; }
+    .nav-end .link { font-size: 0.9rem; font-weight: 500; text-decoration: none; color: var(--ink-soft); }
+    .nav-end .link:hover { color: var(--ink); }
+
+    /* --------------------------------------------------------- buttons */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
-      min-height: 2.9rem;
-      padding: 0.7rem 1.3rem;
+      padding: 0.8rem 1.5rem;
       border-radius: 999px;
       border: 1px solid transparent;
-      font-family: inherit;
-      font-size: 0.98rem;
+      font: inherit;
+      font-size: 0.95rem;
       font-weight: 600;
       text-decoration: none;
       cursor: pointer;
-      transition: background 160ms ease, transform 160ms ease, border-color 160ms ease;
+      transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
     }
-    .btn:active { transform: translateY(1px); }
+    .btn svg { width: 1.05rem; height: 1.05rem; }
+    .btn:hover { transform: translateY(-1px); }
     .btn-primary {
-      background: var(--brand);
       color: #fff;
-      box-shadow: 0 10px 28px -12px rgba(124, 72, 238, 0.7);
+      background: var(--brand);
+      box-shadow: 0 10px 26px rgba(124, 72, 238, 0.32);
     }
     .btn-primary:hover { background: var(--brand-deep); }
-    .btn-secondary {
-      background: rgba(255,255,255,0.06);
-      color: var(--text-on-dark);
-      border-color: rgba(255,255,255,0.14);
+    .btn-dark { color: #fff; background: var(--ink); padding: 0.55rem 1.1rem; font-size: 0.86rem; box-shadow: 0 6px 18px rgba(14, 15, 26, 0.25); }
+    .btn-white {
+      color: var(--ink);
+      background: #fff;
+      border-color: var(--line);
+      box-shadow: 0 8px 24px rgba(30, 20, 80, 0.08);
     }
-    .btn-secondary:hover {
-      background: rgba(255,255,255,0.1);
-      border-color: rgba(255,255,255,0.22);
-    }
-    .btn-link {
-      color: var(--muted-on-dark);
-      background: transparent;
-      border: none;
-      padding-inline: 0.35rem;
-      text-decoration: underline;
-      text-underline-offset: 0.2em;
-      font-weight: 500;
-    }
-    .btn-link:hover { color: var(--text-on-dark); }
-    .btn svg { width: 1.05rem; height: 1.05rem; flex-shrink: 0; }
-    .hero-meta {
-      margin: 0;
-      color: #7d849a;
-      font-size: 0.86rem;
-    }
+    .btn-quiet { color: var(--ink-soft); background: transparent; border-color: var(--line); }
 
-    .stage {
+    /* ------------------------------------------------------------ hero */
+    .hero {
       position: relative;
-      margin-top: clamp(2.5rem, 6vh, 4rem);
-      padding: 0 var(--pad) 0;
+      padding: 8.2rem 0 4.5rem;
+      text-align: center;
+      background:
+        radial-gradient(ellipse 60% 50% at 50% 0%, rgba(124, 72, 238, 0.09), transparent 70%),
+        linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 56px 56px,
+        linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 56px 56px,
+        var(--bg);
+      -webkit-mask-image: none;
     }
-    .sky {
+    .hero::after {
+      content: "";
       position: absolute;
-      inset: 0 0 auto;
-      height: 14rem;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.55) 0%, #fff 78%);
       pointer-events: none;
-      background-image:
-        radial-gradient(1.5px 1.5px at 12% 30%, rgba(255,255,255,0.55), transparent),
-        radial-gradient(1.5px 1.5px at 28% 18%, rgba(255,255,255,0.35), transparent),
-        radial-gradient(1.5px 1.5px at 48% 40%, rgba(255,255,255,0.45), transparent),
-        radial-gradient(1.5px 1.5px at 66% 22%, rgba(255,255,255,0.3), transparent),
-        radial-gradient(1.5px 1.5px at 82% 36%, rgba(255,255,255,0.5), transparent),
-        radial-gradient(1.5px 1.5px at 91% 14%, rgba(255,255,255,0.25), transparent);
-      opacity: 0.7;
     }
+    .hero > .wrap { position: relative; z-index: 1; }
+    .hero h1 {
+      font-size: clamp(2.6rem, 6.4vw, 4.4rem);
+      font-weight: 800;
+      max-width: 14ch;
+      margin-inline: auto;
+    }
+    .hl {
+      color: var(--brand);
+      text-decoration: underline wavy var(--pink);
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.16em;
+      text-decoration-skip-ink: none;
+    }
+    .hero .lede {
+      margin: 1.3rem auto 0;
+      max-width: 50ch;
+      font-size: 1.14rem;
+      color: var(--ink-soft);
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      justify-content: center;
+      margin-top: 2rem;
+    }
+    .hero-meta { margin: 1.1rem 0 0; font-size: 0.84rem; color: var(--muted); }
+    .hero-meta a { color: var(--brand-deep); }
 
-    .slides {
+    .demo {
       position: relative;
-      z-index: 2;
-      width: min(100%, 58rem);
-      margin: 0 auto -5.5rem;
-      animation: lift 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-    @keyframes lift {
-      from { opacity: 0; transform: translateY(28px); }
-      to { opacity: 1; transform: none; }
-    }
-    .slide-frame {
-      border-radius: 14px;
-      border: 1px solid rgba(255,255,255,0.1);
-      background: #12141c;
-      box-shadow:
-        0 1px 0 rgba(255,255,255,0.06) inset,
-        0 40px 80px -30px rgba(0,0,0,0.65);
+      z-index: 1;
+      width: min(1080px, calc(100% - 2.5rem));
+      margin: 3.4rem auto 0;
+      border: 7px solid #d8c8ff;
+      border-radius: 26px;
+      background: #fff;
+      box-shadow: 0 40px 90px -30px rgba(84, 36, 216, 0.38), 0 0 0 1px rgba(124, 72, 238, 0.12);
       overflow: hidden;
+      text-align: left;
     }
-    .slide-frame img {
-      width: 100%;
-      height: auto;
-      aspect-ratio: 16 / 10;
-      object-fit: cover;
-      object-position: top center;
-      display: none;
-    }
-    .slide-frame img.is-active { display: block; }
-
-    .slide-controls {
+    .demo-bar {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 0.55rem;
-      margin-top: 1rem;
-      position: relative;
-      z-index: 3;
+      gap: 0.4rem;
+      padding: 0.7rem 0.9rem;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
     }
-    .slide-dot {
+    .demo-bar i { width: 11px; height: 11px; border-radius: 50%; display: block; }
+    .demo-bar i:nth-child(1) { background: #ff5f57; }
+    .demo-bar i:nth-child(2) { background: #febc2e; }
+    .demo-bar i:nth-child(3) { background: #28c840; }
+    .demo-bar span { margin-left: 0.6rem; font-size: 0.76rem; color: var(--faint); }
+    .demo video { width: 100%; aspect-ratio: 8 / 5; background: #f6f6f8; }
+
+    /* ------------------------------------------------------ providers */
+    .strip { padding: 3.2rem 0 3.6rem; text-align: center; border-bottom: 1px solid var(--line); }
+    .strip h3 {
+      margin: 0 0 1.6rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .names {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.9rem 2.6rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .names li { font-size: 1.12rem; font-weight: 600; letter-spacing: -0.02em; color: var(--faint); }
+
+    /* -------------------------------------------------------- features */
+    .features { background: var(--tint); padding: 5.5rem 0 5rem; }
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.1rem;
+      margin-top: 3.2rem;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      padding: 1.9rem 1.9rem 1.7rem;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+    }
+    .card h3 { font-size: 1.55rem; font-weight: 700; }
+    .card p { margin: 0.6rem 0 0; color: var(--muted); font-size: 0.98rem; max-width: 46ch; }
+    .card p b { color: var(--ink); font-weight: 600; }
+    .stage {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      place-items: center;
+      margin-top: 1.6rem;
+      padding: 1.6rem;
+      min-height: 220px;
+      border-radius: 16px;
+    }
+    .s-mint { background: #e8f7ef; }
+    .s-orange { background: #fff0e4; }
+    .s-blue { background: #e9f0ff; }
+    .s-lav { background: #f0eaff; }
+    .s-gray { background: #f2f3f7; }
+    .s-dark { background: #14151f; }
+    .card { min-width: 0; }
+    .card.wide { grid-column: span 2; }
+    .card.wide .split { display: grid; grid-template-columns: 1fr 1.15fr; gap: 2rem; align-items: center; }
+    .card.wide .split .stage { margin-top: 0; }
+
+    .mini {
+      width: 100%;
+      max-width: 430px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(20, 20, 60, 0.1);
+      font-size: 0.78rem;
+      overflow: hidden;
+    }
+    .mini-editor { display: grid; grid-template-columns: 112px minmax(0, 1fr); min-height: 190px; }
+    .mini-editor aside { padding: 0.8rem 0.55rem; background: #f7f7f5; border-right: 1px solid var(--line); display: grid; gap: 0.15rem; align-content: start; }
+    .mini-editor aside span { padding: 0.28rem 0.4rem; border-radius: 6px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-editor aside .on { background: #ebebe8; font-weight: 600; color: var(--ink); }
+    .mini-editor main { padding: 0.9rem 1rem; }
+    .mini-editor h4 { font-size: 1rem; margin-bottom: 0.5rem; }
+    .mini-toc { display: inline-grid; gap: 0.15rem; padding: 0.45rem 0.7rem; margin-bottom: 0.6rem; background: #f1f1ee; border-radius: 8px; color: var(--ink-soft); font-size: 0.72rem; }
+    .mini-toc b { font-size: 0.74rem; color: var(--ink); }
+    .mini-check { display: grid; gap: 0.25rem; margin-top: 0.4rem; color: var(--ink-soft); }
+    .mini-check span::before { content: "☐ "; color: var(--faint); }
+    .mini-check span.done { text-decoration: line-through; color: var(--faint); }
+    .mini-check span.done::before { content: "☑ "; color: var(--brand); }
+
+    .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; width: 100%; max-width: 430px; }
+    .tile { background: #fff; border-radius: 10px; padding: 0.45rem; box-shadow: 0 8px 20px rgba(60, 30, 10, 0.08); }
+    .tile i { display: block; height: 64px; border-radius: 7px; }
+    .tile b { display: block; margin-top: 0.4rem; font-size: 0.7rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tile small { display: block; font-size: 0.62rem; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .g1 { background: linear-gradient(135deg, #5424d8, #ff8ad8 55%, #7c48ee); }
+    .g2 { background: radial-gradient(circle at 50% 45%, #5ee0b6, #1d6fa5 75%); }
+    .g3 { background: linear-gradient(135deg, #ff7a45, #ffd36e 55%, #e8467c); }
+    .g4 { background: linear-gradient(135deg, #111827, #7c48ee 60%, #ff8ad8); }
+    .tile.doc i { display: grid; place-items: center; background: #f2f3f7; color: var(--muted); font-size: 0.8rem; font-weight: 700; }
+
+    .pdf-pair { display: flex; gap: 0.9rem; align-items: flex-end; }
+    .sheet {
+      position: relative;
+      width: 128px;
+      aspect-ratio: 210 / 297;
+      background: #fff;
+      border-radius: 4px;
+      box-shadow: 0 12px 28px rgba(20, 30, 90, 0.16);
+      overflow: hidden;
+      padding: 0.7rem;
+      font-size: 0.5rem;
+      color: var(--ink-soft);
+    }
+    .sheet.cover { display: grid; place-content: center; text-align: center; color: #fff; background: linear-gradient(150deg, #7c48ee, #ff7ab8); font-size: 0.72rem; font-weight: 700; letter-spacing: -0.02em; }
+    .sheet.cover small { display: block; margin-top: 0.3rem; font-size: 0.45rem; font-weight: 500; opacity: 0.85; }
+    .sheet h5 { margin: 0 0 0.35rem; font-size: 0.7rem; color: var(--ink); letter-spacing: -0.02em; }
+    .sheet p { margin: 0 0 0.3rem; max-width: none; font-size: 0.5rem; line-height: 1.5; color: var(--muted); }
+    .sheet .ft { position: absolute; left: 0; right: 0; bottom: 0; padding: 0.35rem 0.7rem 0.45rem; font-size: 0.38rem; color: var(--faint); border-top: 1.5px solid #7c48ee; box-shadow: inset 0 -0.8px 0 #ff7ab8; }
+
+    .ai-demo { display: grid; gap: 0.7rem; width: 100%; max-width: 410px; }
+    .ai-text { padding: 0.75rem 0.9rem; background: #fff; border-radius: 12px; font-size: 0.8rem; box-shadow: 0 10px 26px rgba(60, 30, 140, 0.1); }
+    .ai-text mark { background: #cfe0ff; color: inherit; padding: 0.05rem 0; }
+    .ai-menu { justify-self: start; display: grid; gap: 0.1rem; padding: 0.35rem; background: #fff; border-radius: 10px; box-shadow: 0 12px 28px rgba(60, 30, 140, 0.16); font-size: 0.76rem; }
+    .ai-menu span { padding: 0.32rem 0.7rem; border-radius: 6px; }
+    .ai-menu span.on { background: var(--brand-wash); color: var(--brand-deep); font-weight: 600; }
+    .ai-pill { justify-self: center; display: inline-flex; gap: 0.45rem; align-items: center; padding: 0.4rem 0.8rem; background: #fff; border-radius: 999px; font-size: 0.74rem; box-shadow: 0 8px 22px rgba(60, 30, 140, 0.14); }
+    .ai-pill i { width: 0.8rem; height: 0.8rem; border: 2px solid #d9cdfa; border-top-color: var(--brand); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .find-demo { display: grid; gap: 0.7rem; width: 100%; max-width: 380px; }
+    .find-bar { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.6rem; background: #fff; border-radius: 10px; box-shadow: 0 10px 26px rgba(20, 20, 60, 0.1); font-size: 0.78rem; }
+    .find-bar em { flex: 1; font-style: normal; padding: 0.25rem 0.5rem; border: 1px solid var(--brand); border-radius: 6px; }
+    .find-bar span { color: var(--faint); font-size: 0.7rem; }
+    .find-lines { padding: 0.8rem 0.95rem; background: #fff; border-radius: 12px; box-shadow: 0 10px 26px rgba(20, 20, 60, 0.08); font-size: 0.78rem; color: var(--ink-soft); }
+    .find-lines mark { background: #ffe58a; padding: 0 0.1rem; border-radius: 2px; }
+    .find-lines mark.cur { background: #ff9a3d; }
+    .find-lines div + div { margin-top: 0.3rem; }
+
+    .code {
+      width: 100%;
+      max-width: 520px;
+      padding: 1.1rem 1.3rem;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      line-height: 1.8;
+      color: #d9dbea;
+      background: #0b0c14;
+      border-radius: 12px;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .code .d { color: #8a8fa8; }
+    .code .k { color: #c4a8ff; }
+    .code .g { color: #7fe0b0; }
+
+    /* ------------------------------------------------------------- how */
+    .how { padding: 6rem 0; }
+    .how-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: 3rem; align-items: center; }
+    .how .kicker, .how h2 { text-align: left; margin-inline: 0; }
+    .how h2.title { max-width: 12ch; }
+    .steps { list-style: none; margin: 2.2rem 0 0; padding: 0; display: grid; gap: 1.6rem; position: relative; }
+    .steps li { position: relative; padding-left: 2.2rem; }
+    .steps li::before {
+      content: "";
+      position: absolute;
+      left: 0.28rem;
+      top: 0.5rem;
       width: 0.55rem;
       height: 0.55rem;
       border-radius: 50%;
-      border: 0;
-      padding: 0;
-      background: rgba(255,255,255,0.28);
-      cursor: pointer;
-    }
-    .slide-dot[aria-selected="true"] {
-      background: #fff;
-      width: 1.35rem;
-      border-radius: 999px;
-    }
-    .slide-nav {
-      position: absolute;
-      top: 42%;
-      z-index: 4;
-      width: 2.4rem;
-      height: 2.4rem;
-      border-radius: 50%;
-      border: 1px solid rgba(255,255,255,0.14);
-      background: rgba(12, 14, 22, 0.72);
-      color: #fff;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      font-size: 1.1rem;
-      line-height: 1;
-      backdrop-filter: blur(6px);
-    }
-    .slide-nav.prev { left: 0.65rem; }
-    .slide-nav.next { right: 0.65rem; }
-    .slide-nav:hover { background: rgba(20, 22, 34, 0.9); }
-    .slide-caption {
-      text-align: center;
-      margin: 0.85rem 0 0;
-      color: var(--muted-on-dark);
-      font-size: 0.9rem;
-      min-height: 1.35em;
-    }
-
-    .bridge {
-      background: var(--paper);
-      padding-top: clamp(7rem, 14vw, 9.5rem);
-    }
-    .section {
-      padding: clamp(3.5rem, 8vw, 5.5rem) 0;
-    }
-    .section h2 {
-      margin: 0 0 0.85rem;
-      font-size: clamp(1.85rem, 4vw, 2.65rem);
-      font-weight: 750;
-      letter-spacing: -0.035em;
-      line-height: 1.15;
-      max-width: 18ch;
-    }
-    .section .intro {
-      margin: 0 0 2.5rem;
-      color: var(--muted);
-      max-width: 42ch;
-      font-size: 1.08rem;
-    }
-
-    .features { display: grid; gap: 1rem; }
-    .feature {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 1.15rem;
-      padding: 1.35rem 1.4rem;
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-    }
-    .feature:nth-child(1) {
-      grid-template-columns: 1fr;
-      padding: 1.75rem 1.6rem;
-      background:
-        linear-gradient(135deg, rgba(124, 72, 238, 0.08), transparent 55%),
-        var(--panel);
-    }
-    .num {
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: var(--brand-deep);
-    }
-    .feature h3 {
-      margin: 0.15rem 0 0.45rem;
-      font-size: 1.2rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-    .feature p {
-      margin: 0;
-      color: var(--ink-soft);
-      font-size: 0.98rem;
-      max-width: 52ch;
-    }
-    .feature ul {
-      margin: 0.85rem 0 0;
-      padding: 0;
-      list-style: none;
-      display: grid;
-      gap: 0.4rem;
-    }
-    .feature li {
-      position: relative;
-      padding-left: 1rem;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-    .feature li::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 0.55em;
-      width: 0.35rem;
-      height: 0.35rem;
-      border-radius: 50%;
       background: var(--brand);
     }
-
-    .split {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: clamp(1.5rem, 4vw, 3rem);
-      align-items: start;
+    .steps li + li::after {
+      content: "";
+      position: absolute;
+      left: 0.5rem;
+      top: -1.35rem;
+      width: 1px;
+      height: 1.6rem;
+      background: var(--line);
     }
-    .checklist {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      display: grid;
-      gap: 0.85rem;
-    }
-    .checklist li {
-      display: grid;
-      grid-template-columns: 1.5rem 1fr;
-      gap: 0.65rem;
-      align-items: start;
-      padding-bottom: 0.85rem;
-      border-bottom: 1px solid var(--line);
-      color: var(--ink-soft);
-    }
-    .checklist b {
-      display: block;
-      color: var(--ink);
-      font-weight: 650;
-      margin-bottom: 0.15rem;
-    }
-    .tick {
-      width: 1.25rem;
-      height: 1.25rem;
-      margin-top: 0.15rem;
-      border-radius: 50%;
-      background: var(--brand-soft);
-      color: var(--brand-deep);
-      display: grid;
-      place-items: center;
-      font-size: 0.7rem;
-      font-weight: 700;
-    }
-    .stack-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-    .stack-row span {
-      padding: 0.45rem 0.75rem;
-      border-radius: 999px;
+    .steps h3 { font-size: 1.12rem; font-weight: 650; letter-spacing: -0.02em; }
+    .steps p { margin: 0.3rem 0 0; color: var(--muted); max-width: 40ch; }
+    .shotwrap { position: relative; padding: 1.4rem 0; }
+    .shot {
+      border-radius: 18px;
       border: 1px solid var(--line);
+      box-shadow: 0 30px 70px -28px rgba(40, 20, 120, 0.35);
+      overflow: hidden;
       background: #fff;
-      color: var(--ink-soft);
-      font-size: 0.88rem;
-      font-weight: 600;
     }
-
-    .close {
-      background:
-        radial-gradient(600px 280px at 50% 0%, rgba(124, 72, 238, 0.25), transparent 60%),
-        linear-gradient(180deg, #101422 0%, #0b0d14 100%);
-      color: var(--text-on-dark);
-      padding: clamp(3.5rem, 8vw, 5rem) 0;
-      text-align: center;
-    }
-    .close h2 {
-      margin: 0 0 0.65rem;
-      font-size: clamp(1.8rem, 4vw, 2.5rem);
-      font-weight: 750;
-      letter-spacing: -0.03em;
-    }
-    .close p {
-      margin: 0 auto 1.5rem;
-      color: var(--muted-on-dark);
-      max-width: 36ch;
-    }
-    .close-actions {
+    .chip {
+      position: absolute;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 0.75rem;
-    }
-
-    footer {
-      background: #eceef4;
-      border-top: 1px solid var(--line);
-      padding: 2rem 0 2.4rem;
-    }
-    .footer-grid {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 1.25rem 2rem;
       align-items: center;
+      gap: 0.6rem;
+      padding: 0.6rem 0.9rem;
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 14px 34px rgba(30, 20, 80, 0.16);
+      font-size: 0.8rem;
+      animation: float 5s ease-in-out infinite;
     }
-    .footer-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      text-decoration: none;
-      color: var(--ink);
-    }
-    .footer-brand img {
-      width: 1.5rem;
-      height: 1.5rem;
-      border-radius: 6px;
-    }
-    .footer-meta {
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-    .footer-meta a {
-      color: var(--ink-soft);
-      font-weight: 600;
-      text-decoration: none;
-    }
-    .footer-meta a:hover { color: var(--brand-deep); }
+    .chip b { font-weight: 650; }
+    .chip .ic { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 9px; background: var(--brand-wash); font-size: 0.95rem; }
+    .chip.a { left: -1.6rem; top: 3.2rem; }
+    .chip.b { right: -1.2rem; bottom: 4.6rem; animation-delay: -2s; }
+    .chip.c { left: 1.4rem; bottom: -0.2rem; animation-delay: -3.4s; }
+    @keyframes float { 50% { transform: translateY(-7px); } }
 
-    /* —— Download install tips modal —— */
+    /* ------------------------------------------------------ fits / peach */
+    .fits { background: var(--peach); padding: 5.5rem 0 6rem; overflow: hidden; }
+    .fit-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 3rem;
+    }
+    .fit { padding: 1.5rem; background: #fff; border-radius: 20px; box-shadow: 0 14px 34px rgba(120, 60, 20, 0.07); }
+    .fit .ic { font-size: 1.3rem; }
+    .fit h3 { margin-top: 0.8rem; font-size: 1.12rem; font-weight: 650; letter-spacing: -0.02em; }
+    .fit p { margin: 0.45rem 0 0; color: var(--muted); font-size: 0.94rem; }
+
+    /* ---------------------------------------------------------- price */
+    .get { padding: 6rem 0; }
+    .plans { display: grid; grid-template-columns: repeat(2, minmax(0, 380px)); gap: 1.2rem; justify-content: center; margin-top: 3rem; }
+    .plan { padding: 2rem; border: 1px solid var(--line); border-radius: 24px; background: #fff; }
+    .plan.pop { border: 2px solid var(--brand); box-shadow: 0 24px 60px -24px rgba(124, 72, 238, 0.45); position: relative; }
+    .plan .tag { position: absolute; top: -0.8rem; left: 2rem; padding: 0.2rem 0.7rem; border-radius: 999px; background: var(--brand); color: #fff; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; }
+    .plan h3 { font-size: 1.3rem; font-weight: 700; }
+    .price { margin: 0.9rem 0 0.3rem; font-size: 2.8rem; font-weight: 800; letter-spacing: -0.05em; }
+    .price small { font-size: 0.95rem; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+    .plan .desc { margin: 0 0 1.3rem; color: var(--muted); font-size: 0.94rem; }
+    .plan ul { list-style: none; margin: 0 0 1.6rem; padding: 0; display: grid; gap: 0.5rem; font-size: 0.92rem; color: var(--ink-soft); }
+    .plan li::before { content: "✓"; margin-right: 0.55rem; color: var(--brand); font-weight: 700; }
+    .plan .btn { width: 100%; }
+
+    /* ------------------------------------------------------------ faq */
+    .faq { background: var(--tint); padding: 5.5rem 0; }
+    .faq-list { max-width: 760px; margin: 2.6rem auto 0; display: grid; gap: 0.7rem; }
+    details { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 0 1.3rem; }
+    summary { cursor: pointer; list-style: none; padding: 1.1rem 0; font-weight: 600; font-size: 1.02rem; display: flex; justify-content: space-between; gap: 1rem; letter-spacing: -0.01em; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; font-size: 1.3rem; line-height: 1; color: var(--brand); transition: transform 0.2s; }
+    details[open] summary::after { transform: rotate(45deg); }
+    details p { margin: 0 0 1.2rem; color: var(--muted); }
+    details code { font-family: var(--mono); font-size: 0.82rem; padding: 0.15rem 0.4rem; background: var(--tint); border-radius: 6px; color: var(--brand-deep); }
+
+    /* ---------------------------------------------------------- footer */
+    footer { padding: 3.2rem 0 2.2rem; border-top: 1px solid var(--line); }
+    .foot { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 2rem; }
+    .foot p { margin: 0.7rem 0 0; font-size: 0.9rem; color: var(--muted); max-width: 30ch; }
+    .foot h4 { font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); margin-bottom: 0.8rem; }
+    .foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+    .foot .brand { color: var(--ink); font-size: 1.12rem; }
+    .foot a { font-size: 0.92rem; color: var(--muted); text-decoration: none; }
+    .foot a:hover { color: var(--brand-deep); }
+    .legal { margin-top: 2.4rem; padding-top: 1.4rem; border-top: 1px solid var(--line); font-size: 0.82rem; color: var(--faint); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem; }
+
+    /* ----------------------------------------------------------- modal */
+    .modal-backdrop[hidden] { display: none; }
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 40;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 1.25rem;
-      background: rgba(8, 10, 18, 0.62);
-      backdrop-filter: blur(4px);
-    }
-    .modal-backdrop.is-open { display: flex; }
-    .modal {
-      width: min(100%, 28.5rem);
-      max-height: min(90vh, 36rem);
-      overflow: auto;
-      border-radius: 16px;
-      background: #fff;
-      color: var(--ink);
-      border: 1px solid var(--line);
-      box-shadow: 0 28px 60px -28px rgba(0,0,0,0.55);
-      padding: 1.35rem 1.4rem 1.25rem;
-    }
-    .modal h2 {
-      margin: 0 0 0.55rem;
-      font-size: 1.25rem;
-      font-weight: 750;
-      letter-spacing: -0.02em;
-    }
-    .modal > p {
-      margin: 0 0 1rem;
-      color: var(--ink-soft);
-      font-size: 0.98rem;
-    }
-    .modal ol {
-      margin: 0 0 1rem;
-      padding-left: 1.2rem;
-      color: var(--ink-soft);
-      font-size: 0.95rem;
+      z-index: 100;
       display: grid;
-      gap: 0.55rem;
+      place-items: center;
+      padding: 1.2rem;
+      background: rgba(14, 15, 26, 0.5);
+      backdrop-filter: blur(6px);
     }
-    .modal ol strong { color: var(--ink); font-weight: 650; }
-    .modal-fallback {
-      margin: 0 0 1.15rem;
-      padding: 0.85rem 0.9rem;
-      border-radius: 10px;
-      background: #f3f1fa;
-      border: 1px solid #e2dcf5;
-    }
-    .modal-fallback p {
-      margin: 0 0 0.55rem;
-      font-size: 0.9rem;
-      color: var(--ink-soft);
-    }
-    .modal-fallback code {
-      display: block;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.72rem;
-      line-height: 1.45;
-      color: var(--ink);
-      word-break: break-all;
+    .modal {
+      width: min(480px, 100%);
+      padding: 1.8rem;
       background: #fff;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 0.65rem 0.7rem;
+      border-radius: 22px;
+      box-shadow: 0 40px 90px rgba(10, 10, 40, 0.35);
     }
-    .modal-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 0.55rem;
-    }
-    .modal-actions .btn {
-      min-height: 2.55rem;
-      padding: 0.55rem 1.05rem;
-      font-size: 0.92rem;
-    }
-    .btn-quiet {
-      background: transparent;
-      color: var(--ink-soft);
-      border-color: var(--line);
-    }
-    .btn-quiet:hover {
-      color: var(--ink);
-      border-color: var(--ink-soft);
-    }
-    .modal .btn-primary {
-      color: #fff;
-      box-shadow: none;
-    }
-    body.modal-open { overflow: hidden; }
+    .modal:focus { outline: none; }
+    .modal h2 { font-size: 1.5rem; font-weight: 750; }
+    .modal p { color: var(--muted); margin: 0.6rem 0 0; }
+    .modal ol { margin: 1rem 0 0; padding-left: 1.2rem; color: var(--ink-soft); display: grid; gap: 0.45rem; font-size: 0.94rem; }
+    .modal-fallback { margin-top: 1.1rem; padding: 0.9rem 1rem; background: var(--tint); border-radius: 12px; }
+    .modal-fallback p { margin: 0 0 0.45rem; font-size: 0.84rem; }
+    .modal-fallback code { display: block; font-family: var(--mono); font-size: 0.76rem; color: var(--brand-deep); word-break: break-all; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.5rem; }
 
-    @media (max-width: 860px) {
-      .nav-links a:not(.nav-cta) { display: none; }
-      .split { grid-template-columns: 1fr; }
-      .slides { margin-bottom: -4rem; }
-      .bridge { padding-top: 6rem; }
-      .slide-nav { display: none; }
-    }
-    @media (max-width: 520px) {
-      .hero-actions { flex-direction: column; width: 100%; }
-      .btn-primary, .btn-secondary { width: 100%; }
-      .feature { grid-template-columns: 1fr; }
-      .close-actions { flex-direction: column; align-items: stretch; }
-    }
+    /* ---------------------------------------------------------- reveal */
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.in { opacity: 1; transform: none; }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .slides { animation: none; }
-      .btn { transition: none; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .chip, .ai-pill i { animation: none; }
+    }
+
+    /* ------------------------------------------------------ responsive */
+    @media (max-width: 900px) {
+      .nav-pill { display: none; }
+      .bento { grid-template-columns: minmax(0, 1fr); }
+      .card.wide { grid-column: auto; }
+      .card.wide .split { grid-template-columns: minmax(0, 1fr); }
+      .how-grid { grid-template-columns: minmax(0, 1fr); }
+      .chip.a { left: -0.4rem; }
+      .chip.b { right: -0.4rem; }
+      .fit-grid { grid-template-columns: 1fr 1fr; }
+      .plans { grid-template-columns: 1fr; }
+      .foot { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .hero { padding-top: 7rem; }
+      .nav-end .link { display: none; }
+      .fit-grid { grid-template-columns: 1fr; }
+      .demo { border-width: 4px; border-radius: 18px; }
+      .chip { display: none; }
+      .names { gap: 0.7rem 1.6rem; }
     }
   </style>
 </head>
 <body>
-  <div class="hero-shell">
-    <div class="wrap">
-      <header class="nav">
-        <a class="nav-brand" href="./">
-          <img src="./logo.png" width="28" height="28" alt="" />
-          Noota
-        </a>
-        <ul class="nav-links">
-          <li><a href="#features">Features</a></li>
-          <li><a href="#local">Local data</a></li>
-          <li><a href="#stack">Stack</a></li>
-          <li><a class="nav-cta" href="./Noota_latest_aarch64.dmg" data-download-mac>Download</a></li>
-        </ul>
-      </header>
+  <header class="site" id="site-header">
+    <div class="bar">
+      <a class="brand" href="./">
+        <img src="./logo.png" width="30" height="30" alt="" />
+        Noota
+      </a>
+      <ul class="nav-pill">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#get">Download</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+      <div class="nav-end">
+        <a class="link" href="https://github.com/robikurniawan/noota">GitHub</a>
+        <a class="btn btn-dark" href="./Noota_latest_aarch64.dmg" data-download-mac>Download</a>
+      </div>
+    </div>
+  </header>
 
-      <section class="hero" aria-labelledby="headline">
-        <p class="pill"><i aria-hidden="true"></i> macOS · offline by default</p>
-        <h1 id="headline">Your pages. Your Mac. Offline.</h1>
+  <main>
+    <section class="hero" aria-labelledby="headline">
+      <div class="wrap">
+        <h1 id="headline">Notes that stay <span class="hl">offline</span> on your Mac</h1>
         <p class="lede">
-          Notion-style notes that live in SQLite on your machine.
-          No account. No sync server.
+          Notion-style pages, a file library, PDF export and an optional AI
+          assistant. Everything lives in one local file. No account, no sync server.
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="./Noota_latest_aarch64.dmg" data-download-mac>
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.22-2.01 1.08-3.18-1.05.04-2.32.7-3.08 1.58-.68.78-1.27 2.03-1.11 3.22 1.17.09 2.37-.6 3.11-1.62z"/></svg>
             Download for macOS
           </a>
-          <a class="btn btn-secondary" href="https://github.com/robikurniawan/noota">View on GitHub</a>
+          <a class="btn btn-white" href="#how">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>
+            See how it works
+          </a>
         </div>
-        <p class="hero-meta">Apple Silicon · v<span data-noota-version>0.2.0</span> · 10.8 MB · free · <a class="btn-link" href="./media/getting-started.pdf" style="font-size:0.86rem">sample PDF</a></p>
-      </section>
-    </div>
-
-    <div class="stage">
-      <div class="sky" aria-hidden="true"></div>
-      <div class="slides" data-slides>
-        <button type="button" class="slide-nav prev" data-prev aria-label="Previous screenshot">‹</button>
-        <button type="button" class="slide-nav next" data-next aria-label="Next screenshot">›</button>
-        <div class="slide-frame">
-          <img class="is-active" src="./media/shot-editor.jpg" alt="Noota editor with slash menu and page actions" data-caption="Editor — slash menu, tabs, page actions" width="1600" height="1000" />
-          <img src="./media/shot-export.jpg" alt="Noota export dialog set to PDF A4" data-caption="Export — Markdown, HTML, or PDF" width="1600" height="1000" />
-          <img src="./media/shot-pdf.jpg" alt="PDF with generated Noota front cover" data-caption="PDF — generated front &amp; back covers" width="1600" height="1000" />
-        </div>
-        <div class="slide-controls" role="tablist" aria-label="Screenshots">
-          <button type="button" class="slide-dot" role="tab" aria-selected="true" aria-label="Slide 1" data-dot="0"></button>
-          <button type="button" class="slide-dot" role="tab" aria-selected="false" aria-label="Slide 2" data-dot="1"></button>
-          <button type="button" class="slide-dot" role="tab" aria-selected="false" aria-label="Slide 3" data-dot="2"></button>
-        </div>
-        <p class="slide-caption" data-caption>Editor — slash menu, tabs, page actions</p>
+        <p class="hero-meta">Apple Silicon · v<span data-noota-version>0.2.0</span> · 10.8 MB · free · <a href="./media/getting-started.pdf">sample PDF</a></p>
       </div>
-    </div>
-  </div>
 
-  <div class="bridge">
-    <div class="wrap">
-      <section class="section" id="features" aria-labelledby="features-title">
-        <h2 id="features-title">A notes app that stays on the desk.</h2>
-        <p class="intro">
-          Built for writing and shipping pages locally — not for another cloud login.
-        </p>
-        <div class="features">
-          <article class="feature">
-            <div>
-              <div class="num">01</div>
-              <h3>Pages you can nest, peek, and trash</h3>
-              <p>
-                Sidebar tree, breadcrumbs, tabs, and side peek. Soft-delete with restore.
-                Spotlight search across everything you’ve written.
-              </p>
-              <ul>
-                <li>Cover image, icon picker, full-width canvas</li>
-                <li>Callouts, TOC block, page links via slash menu</li>
-                <li>Live, numbered table of contents that scrolls you to the heading</li>
-                <li>Find in page with ⌘F; crop images without leaving the editor</li>
-                <li>Drag images in; move blocks with the handle</li>
-              </ul>
+      <div class="demo" id="tour">
+        <div class="demo-bar"><i></i><i></i><i></i><span>Noota — 55 second tour</span></div>
+        <video id="demo-video" autoplay muted loop playsinline preload="metadata" poster="./media/shot-poster.jpg" aria-label="Screen recording of Noota: slash menu, table of contents, find in page, AI fix, Files library and page menu">
+          <source src="./media/noota-demo.mp4" type="video/mp4" />
+          <source src="./media/noota-demo.webm" type="video/webm" />
+        </video>
+      </div>
+    </section>
+
+    <section class="strip" aria-labelledby="ai-strip">
+      <div class="wrap">
+        <h3 id="ai-strip">Optional AI. Bring the provider you already use</h3>
+        <ul class="names">
+          <li>Grok</li><li>DeepSeek</li><li>OpenAI</li><li>Claude</li>
+          <li>Gemini</li><li>OpenRouter</li><li>Groq</li><li>Ollama</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="features" id="features" aria-labelledby="features-title">
+      <div class="wrap">
+        <p class="kicker">Features</p>
+        <h2 class="title reveal" id="features-title">Everything you need to keep your notes in one place</h2>
+        <p class="intro reveal">Write, collect files, find things and ship a clean PDF. All of it works without internet.</p>
+
+        <div class="bento">
+          <article class="card reveal">
+            <h3>Pages you can nest</h3>
+            <p>Sidebar tree, tabs, side peek and a <b>table of contents</b> that updates as you type and scrolls to the heading you click.</p>
+            <div class="stage s-mint">
+              <div class="mini mini-editor">
+                <aside><b style="font-size:.68rem;color:#8a8a85;padding:.2rem .4rem">PAGES</b><span class="on">🚀 Product launch plan</span><span>📝 Weekly notes</span><span>📚 Reading list</span><span>✈️ Trip to Lisbon</span></aside>
+                <main>
+                  <h4>Product launch plan</h4>
+                  <div class="mini-toc"><b>Table of Contents</b><span>1 Goals</span><span>2 Timeline</span><span>3 Launch checklist</span></div>
+                  <div class="mini-check"><span class="done">Record the demo video</span><span>Test the DMG on a clean Mac</span></div>
+                </main>
+              </div>
             </div>
           </article>
-          <article class="feature">
-            <div class="num">02</div>
-            <div>
-              <h3>Export that matches the page</h3>
-              <p>
-                Markdown, HTML, or PDF with paper size and scale. Optional generated
-                front and back covers that pick up your two footer colors, a dual-color
-                footer border, and a branded footer link.
-              </p>
+
+          <article class="card reveal">
+            <h3>A file library, like a small drive</h3>
+            <p>Upload once under <b>Files</b>, search and caption, then add a file to <b>any page</b> without leaving the library.</p>
+            <div class="stage s-orange">
+              <div class="tiles">
+                <div class="tile"><i class="g1"></i><b>violet pink gradient.jpg</b><small>Soft gradient, violet to pink</small></div>
+                <div class="tile"><i class="g4"></i><b>app-icon.jpg</b><small>Icon exploration</small></div>
+                <div class="tile doc"><i>PDF</i><b>pricing-sheet.pdf</b><small>188 KB</small></div>
+                <div class="tile"><i class="g2"></i><b>team-offsite.jpg</b><small>Team offsite, Lisbon</small></div>
+                <div class="tile"><i class="g3"></i><b>moodboard-v2.jpg</b><small>Launch visuals</small></div>
+                <div class="tile doc"><i>TXT</i><b>release-notes.txt</b><small>4 KB</small></div>
+              </div>
             </div>
           </article>
-          <article class="feature">
-            <div class="num">03</div>
-            <div>
-              <h3>Soft page guides in the editor</h3>
-              <p>
-                Turn on divider guides sized to the same export scale — so a PDF page
-                break isn’t a surprise.
-              </p>
+
+          <article class="card reveal">
+            <h3>PDF export that matches the page</h3>
+            <p>Optional front and back covers that pick up <b>your two footer colors</b>, a dual-color footer border and a clean branded footer.</p>
+            <div class="stage s-blue">
+              <div class="pdf-pair">
+                <div class="sheet cover"><span>Product launch plan<small>Generated cover</small></span></div>
+                <div class="sheet"><h5>Goals</h5><p>Ship the offline editor with PDF export.</p><p>Publish the landing page and the macOS download.</p><p>Get the first 50 people writing in Noota.</p><div class="ft">Noota · your offline workspace &nbsp;·&nbsp; 2</div></div>
+              </div>
             </div>
           </article>
-          <article class="feature">
-            <div class="num">04</div>
-            <div>
-              <h3>A file library, like a small drive</h3>
-              <p>
-                Upload everything once under Files, search and rename it, then drop it
-                into any page — from the library or straight from the slash menu.
-              </p>
-              <ul>
-                <li>Images and documents in one grid, with captions</li>
-                <li>Add a file to the page you’re on, or to any other page</li>
-              </ul>
+
+          <article class="card reveal">
+            <h3>AI, only if you bring a key</h3>
+            <p>Fix, shorten, translate or summarize selected text. Uploaded images get a <b>name and caption</b> automatically. Off by default, keys stay in the Keychain.</p>
+            <div class="stage s-lav">
+              <div class="ai-demo">
+                <div class="ai-text"><mark>we should freeze features by thursday and fix the bugs that users reported in beta</mark></div>
+                <div class="ai-menu"><span class="on">✨ Fix writing</span><span>Make shorter</span><span>Translate to English</span></div>
+                <div class="ai-pill"><i></i>AI is working…</div>
+              </div>
             </div>
           </article>
-          <article class="feature">
-            <div class="num">05</div>
-            <div>
-              <h3>AI, only if you bring a key</h3>
-              <p>
-                Off by default. Connect Grok, DeepSeek, OpenAI, Claude, Gemini,
-                OpenRouter, Groq, or a local Ollama. Keys stay in the macOS Keychain.
-              </p>
-              <ul>
-                <li>Fix, shorten, translate, or summarize selected text</li>
-                <li>Uploaded images get a name and caption automatically</li>
-                <li>Only the text or image you act on is sent — nothing in the background</li>
-              </ul>
+
+          <article class="card reveal">
+            <h3>Find in page</h3>
+            <p>Press <b>⌘F</b> to highlight every match, step through with Return and keep editing while the highlights update.</p>
+            <div class="stage s-gray">
+              <div class="find-demo">
+                <div class="find-bar"><em>launch</em><span>2/4</span><span>Aa ↑ ↓</span></div>
+                <div class="find-lines">
+                  <div>Everything for the v1 <mark>launch</mark> lives on this page.</div>
+                  <div>A calm <mark class="cur">launch</mark> matters more than a loud one.</div>
+                  <div>Announce on <mark>launch</mark> day.</div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card reveal">
+            <h3>Crop, cover and link</h3>
+            <p>Crop images in place, add page covers, drop callouts and page links from the slash menu, and drag blocks with the handle.</p>
+            <div class="stage s-mint" style="background:#e8f0f7">
+              <div class="mini" style="padding:1rem;display:grid;gap:.55rem">
+                <div style="display:flex;gap:.5rem;align-items:center"><b style="font-size:.74rem">/</b><span style="padding:.25rem .55rem;border:1px solid var(--line);border-radius:7px;color:var(--faint)">callout</span></div>
+                <div style="padding:.7rem .85rem;background:#f1ecff;border-radius:10px;color:var(--brand-deep)">💡 Callouts, quotes, code with syntax colors.</div>
+                <div style="padding:.7rem .85rem;border:1px dashed #c9b6fa;border-radius:10px;color:var(--ink-soft)">✂ Crop · 1:1 · 4:3 · 16:9</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card wide reveal">
+            <div class="split">
+              <div>
+                <h3>One local file. Your rules.</h3>
+                <p>Pages and the file index live in a single SQLite database on your Mac. There is nothing to sign in to and nothing to sync. Back it up by copying one folder.</p>
+              </div>
+              <div class="stage s-dark">
+                <div class="code"><span class="d">~/Library/Application Support/</span><span class="k">Noota</span>/
+├─ <span class="g">noota.db</span>       <span class="d">pages, links, file index</span>
+├─ <span class="g">attachments/</span>   <span class="d">files you upload</span>
+└─ <span class="g">covers/</span>        <span class="d">page covers</span></div>
+              </div>
             </div>
           </article>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="section" id="local" aria-labelledby="local-title">
-        <div class="split">
-          <div>
-            <h2 id="local-title">Local file. Your rules.</h2>
-            <p class="intro" style="margin-bottom:0">
-              Data sits under Application Support. Close the lid; the notes are still there.
-            </p>
+    <section class="how" id="how" aria-labelledby="how-title">
+      <div class="wrap how-grid">
+        <div class="reveal">
+          <p class="kicker">How it works</p>
+          <h2 class="title" id="how-title">Simple setup, quick results</h2>
+          <ol class="steps">
+            <li>
+              <h3>1. Install</h3>
+              <p>Open the DMG, drag Noota to Applications. It opens straight to a page. No sign-up screen.</p>
+            </li>
+            <li>
+              <h3>2. Write and collect</h3>
+              <p>Use <b>/</b> for headings, callouts and tables of contents. Upload images and documents once in Files, then add them to any page.</p>
+            </li>
+            <li>
+              <h3>3. Polish and share</h3>
+              <p>Optionally connect an AI provider to tidy text, then export to PDF with covers and a footer, or to Markdown and HTML.</p>
+            </li>
+          </ol>
+        </div>
+        <div class="shotwrap reveal">
+          <div class="shot"><img src="./media/shot-ai-menu.jpg" width="1280" height="800" loading="lazy" alt="Noota editor with a sentence selected and the AI menu open showing Fix writing, Make shorter and Translate" /></div>
+          <div class="chip a"><span class="ic">✨</span><span><b>Fixed by AI</b><br /><small>1 sentence, spelling + grammar</small></span></div>
+          <div class="chip b"><span class="ic">🗂</span><span><b>Added from Files</b><br /><small>violet pink gradient.jpg</small></span></div>
+          <div class="chip c"><span class="ic">📄</span><span><b>Exported PDF</b><br /><small>with cover + footer</small></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="fits" aria-labelledby="fits-title">
+      <div class="wrap">
+        <p class="kicker">Who it is for</p>
+        <h2 class="title reveal" id="fits-title">Made for people who want their notes to stay put</h2>
+        <div class="fit-grid">
+          <article class="fit reveal"><div class="ic">✍️</div><h3>Writers</h3><p>Long pages with covers, a table of contents and a PDF that looks finished.</p></article>
+          <article class="fit reveal"><div class="ic">🧑‍💻</div><h3>Developers</h3><p>Code blocks with syntax colors, callouts and Markdown in and out.</p></article>
+          <article class="fit reveal"><div class="ic">🎓</div><h3>Students</h3><p>Nested pages per course, find in page and files next to the notes.</p></article>
+          <article class="fit reveal"><div class="ic">🔒</div><h3>Privacy-minded</h3><p>No account, no telemetry in the app, and AI that is off until you turn it on.</p></article>
+          <article class="fit reveal"><div class="ic">🗃️</div><h3>Collectors</h3><p>A drive-like Files view for screenshots, PDFs and references.</p></article>
+          <article class="fit reveal"><div class="ic">🧠</div><h3>Solo teams</h3><p>Plans, checklists and meeting notes in one workspace you can back up by copying a folder.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="get" id="get" aria-labelledby="get-title">
+      <div class="wrap">
+        <p class="kicker">Download</p>
+        <h2 class="title reveal" id="get-title">Free to install. Free to keep.</h2>
+        <p class="intro reveal">Apple Silicon DMG. AI is optional and billed by your own provider, not by Noota.</p>
+        <div class="plans">
+          <div class="plan pop reveal">
+            <span class="tag">macOS</span>
+            <h3>Noota</h3>
+            <div class="price">$0 <small>forever</small></div>
+            <p class="desc">Everything in the app, no limits.</p>
+            <ul>
+              <li>Unlimited pages, files and exports</li>
+              <li>Local SQLite storage</li>
+              <li>PDF, Markdown and HTML export</li>
+              <li>Find in page, covers, TOC, crop</li>
+            </ul>
+            <a class="btn btn-primary" href="./Noota_latest_aarch64.dmg" data-download-mac>Download for macOS</a>
           </div>
-          <ul class="checklist">
-            <li>
-              <span class="tick" aria-hidden="true">✓</span>
-              <div>
-                <b>SQLite on disk</b>
-                <span>~/Library/Application Support/Noota/noota.db</span>
-              </div>
-            </li>
-            <li>
-              <span class="tick" aria-hidden="true">✓</span>
-              <div>
-                <b>Autosave</b>
-                <span>Edits persist as you type — no publish step.</span>
-              </div>
-            </li>
-            <li>
-              <span class="tick" aria-hidden="true">✓</span>
-              <div>
-                <b>No account</b>
-                <span>Install, open, write. Sync is not part of the product.</span>
-              </div>
-            </li>
-          </ul>
+          <div class="plan reveal">
+            <h3>AI assistant</h3>
+            <div class="price">Your key</div>
+            <p class="desc">Pay your provider directly, or run Ollama for free.</p>
+            <ul>
+              <li>Grok, DeepSeek, OpenAI, Claude, Gemini and more</li>
+              <li>Keys stored in the macOS Keychain</li>
+              <li>Sends only what you select</li>
+              <li>Off until you enable it</li>
+            </ul>
+            <a class="btn btn-quiet" href="https://github.com/robikurniawan/noota#ai-optional-off-by-default">How AI is set up</a>
+          </div>
         </div>
-      </section>
-
-      <section class="section" id="stack" aria-labelledby="stack-title" style="padding-top:0">
-        <h2 id="stack-title">Stack</h2>
-        <p class="intro">Open source pieces you can read in the repo.</p>
-        <div class="stack-row">
-          <span>Tauri 2</span>
-          <span>React 19</span>
-          <span>BlockNote</span>
-          <span>SQLite</span>
-          <span>jsPDF</span>
-        </div>
-      </section>
-    </div>
-  </div>
-
-  <section class="close" aria-labelledby="close-title">
-    <div class="wrap">
-      <h2 id="close-title">Install on your Mac.</h2>
-      <p>Apple Silicon DMG. Open the disk image and drag Noota to Applications.</p>
-      <div class="close-actions">
-        <a class="btn btn-primary" href="./Noota_latest_aarch64.dmg" data-download-mac>
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.22-2.01 1.08-3.18-1.05.04-2.32.7-3.08 1.58-.68.78-1.27 2.03-1.11 3.22 1.17.09 2.37-.6 3.11-1.62z"/></svg>
-          Download for macOS
-        </a>
-        <a class="btn btn-secondary" href="https://github.com/robikurniawan/noota">GitHub</a>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <div
-    class="modal-backdrop"
-    id="download-modal"
-    hidden
-    role="presentation"
-  >
-    <div
-      class="modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="download-modal-title"
-      tabindex="-1"
-    >
+    <section class="faq" id="faq" aria-labelledby="faq-title">
+      <div class="wrap">
+        <p class="kicker">FAQ</p>
+        <h2 class="title reveal" id="faq-title">Frequently asked questions</h2>
+        <div class="faq-list reveal">
+          <details open>
+            <summary>Where are my notes stored?</summary>
+            <p>In a SQLite file at <code>~/Library/Application Support/Noota/noota.db</code>, with uploaded files in the <code>attachments</code> folder next to it. Copy the folder to back up.</p>
+          </details>
+          <details>
+            <summary>Does it need an account or internet?</summary>
+            <p>No. Writing, Files, search and export all work offline. Only the optional AI features use the network, and only when you trigger them.</p>
+          </details>
+          <details>
+            <summary>What does AI send to the provider?</summary>
+            <p>Just the text you select, the page you ask to summarize, or an image you upload to Files when auto-captioning is on. Nothing is sent in the background. With Ollama on your Mac, nothing leaves the machine.</p>
+          </details>
+          <details>
+            <summary>macOS says Noota cannot be opened. What now?</summary>
+            <p>Noota is distributed outside the Mac App Store. Right-click the app and choose Open, or allow it under System Settings → Privacy &amp; Security. If it is still blocked, run <code>sudo xattr -rd com.apple.quarantine /Applications/Noota.app</code> in Terminal.</p>
+          </details>
+          <details>
+            <summary>Can I export my notes?</summary>
+            <p>Yes: Markdown, HTML and PDF with paper size, scale, optional covers and a footer. You can also import Markdown and PDF text into a page.</p>
+          </details>
+          <details>
+            <summary>Is there a Windows or Linux version?</summary>
+            <p>Not yet. Noota is built with Tauri and the code is on <a href="https://github.com/robikurniawan/noota" style="color:var(--brand-deep)">GitHub</a>, so other platforms are possible.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="download-modal" hidden role="presentation">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="download-modal-title" tabindex="-1">
       <h2 id="download-modal-title">Before you install</h2>
-      <p>
-        Noota is distributed outside the Mac App Store. After download:
-      </p>
+      <p>Noota is distributed outside the Mac App Store. After download:</p>
       <ol>
         <li>Open the <strong>DMG</strong> and drag <strong>Noota</strong> to Applications.</li>
         <li>If macOS blocks it: right-click Noota → <strong>Open</strong> → <strong>Open</strong>.</li>
@@ -857,48 +853,50 @@
   </div>
 
   <footer>
-    <div class="wrap footer-grid">
-      <a class="footer-brand" href="./">
-        <img src="./logo-dark.png" width="24" height="24" alt="" />
-        Noota
-      </a>
-      <p class="footer-meta">
-        your offline workspace ·
-        <a href="https://robikurniawan.github.io">rkurnwn.dev</a>
-      </p>
+    <div class="wrap">
+      <div class="foot">
+        <div>
+          <a class="brand" href="./"><img src="./logo.png" width="28" height="28" alt="" />Noota</a>
+          <p>Your offline workspace for macOS.</p>
+        </div>
+        <div>
+          <h4>Product</h4>
+          <ul><li><a href="#features">Features</a></li><li><a href="#how">How it works</a></li><li><a href="#get">Download</a></li></ul>
+        </div>
+        <div>
+          <h4>Resources</h4>
+          <ul><li><a href="https://github.com/robikurniawan/noota">GitHub</a></li><li><a href="./media/getting-started.pdf">Sample PDF</a></li><li><a href="#faq">FAQ</a></li></ul>
+        </div>
+        <div>
+          <h4>Author</h4>
+          <ul><li><a href="https://robikurniawan.github.io">rkurnwn.dev</a></li></ul>
+        </div>
+      </div>
+      <div class="legal"><span>© 2026 Noota. Made by rkurnwn.</span><span>Built with Tauri, React and SQLite.</span></div>
     </div>
   </footer>
 
   <script>
     (function () {
-      var root = document.querySelector("[data-slides]");
-      if (root) {
-        var imgs = Array.prototype.slice.call(root.querySelectorAll(".slide-frame img"));
-        var dots = Array.prototype.slice.call(root.querySelectorAll("[data-dot]"));
-        var caption = root.querySelector("[data-caption]");
-        var i = 0;
-        function show(n) {
-          i = (n + imgs.length) % imgs.length;
-          imgs.forEach(function (img, idx) {
-            img.classList.toggle("is-active", idx === i);
+      var header = document.getElementById("site-header");
+      function onScroll() { header.classList.toggle("scrolled", window.scrollY > 24); }
+      onScroll();
+      window.addEventListener("scroll", onScroll, { passive: true });
+
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var video = document.getElementById("demo-video");
+      if (video && reduce) { video.pause(); video.setAttribute("controls", ""); }
+
+      var items = document.querySelectorAll(".reveal");
+      if ("IntersectionObserver" in window && !reduce) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
           });
-          dots.forEach(function (dot, idx) {
-            dot.setAttribute("aria-selected", idx === i ? "true" : "false");
-          });
-          if (caption) caption.textContent = imgs[i].getAttribute("data-caption") || "";
-        }
-        root.querySelector("[data-prev]").addEventListener("click", function () { show(i - 1); });
-        root.querySelector("[data-next]").addEventListener("click", function () { show(i + 1); });
-        dots.forEach(function (dot) {
-          dot.addEventListener("click", function () {
-            show(Number(dot.getAttribute("data-dot")) || 0);
-          });
-        });
-        var timer = setInterval(function () { show(i + 1); }, 5200);
-        root.addEventListener("pointerenter", function () { clearInterval(timer); });
-        root.addEventListener("pointerleave", function () {
-          timer = setInterval(function () { show(i + 1); }, 5200);
-        });
+        }, { threshold: 0.12 });
+        items.forEach(function (el) { io.observe(el); });
+      } else {
+        items.forEach(function (el) { el.classList.add("in"); });
       }
 
       var backdrop = document.getElementById("download-modal");
@@ -931,20 +929,15 @@
         closeModal();
       }
 
-      Array.prototype.forEach.call(
-        document.querySelectorAll("[data-download-mac]"),
-        function (el) {
-          el.addEventListener("click", function (e) {
-            e.preventDefault();
-            openModal(el.getAttribute("href") || dmgUrl);
-          });
-        }
-      );
+      Array.prototype.forEach.call(document.querySelectorAll("[data-download-mac]"), function (el) {
+        el.addEventListener("click", function (e) {
+          e.preventDefault();
+          openModal(el.getAttribute("href") || dmgUrl);
+        });
+      });
       backdrop.querySelector("[data-modal-cancel]").addEventListener("click", closeModal);
       backdrop.querySelector("[data-modal-confirm]").addEventListener("click", startDownload);
-      backdrop.addEventListener("click", function (e) {
-        if (e.target === backdrop) closeModal();
-      });
+      backdrop.addEventListener("click", function (e) { if (e.target === backdrop) closeModal(); });
       document.addEventListener("keydown", function (e) {
         if (!backdrop.classList.contains("is-open")) return;
         if (e.key === "Escape") closeModal();
