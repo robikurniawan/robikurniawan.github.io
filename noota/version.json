@@ -1,10 +1,10 @@
 {
   "name": "Noota",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "arch": "aarch64",
   "dmg": "Noota_latest_aarch64.dmg",
-  "dmgVersioned": "Noota_0.2.1_aarch64.dmg",
+  "dmgVersioned": "Noota_0.2.2_aarch64.dmg",
   "sizeMb": 10.8,
-  "updatedAt": "2026-12-16T16:20:55Z",
+  "updatedAt": "2026-12-18T17:51:44Z",
   "url": "https://robikurniawan.github.io/noota/Noota_latest_aarch64.dmg"
 }
